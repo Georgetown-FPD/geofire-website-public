@@ -1,0 +1,208 @@
+{% extends "apply_base.html" %}
+{% block head %}<style>
+[hidden] { display: none !important; }
+.autofill { background: #fdf3f1; border: 1px solid #e7c6c2; border-left: 4px solid var(--red-700, #b3282d); border-radius: var(--radius); padding: 1rem 1.1rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.autofill > div:first-child { flex: 1 1 14rem; min-width: 0; font-size: .95rem; }
+.af-status { flex-basis: 100%; font-size: .9rem; color: var(--ink-500); }
+.af-status.ok { color: var(--ok); }
+.apply { max-width: 760px; margin: 0 auto; padding-block: 2rem 7.5rem; }
+.steps { list-style: none; display: flex; gap: .4rem; padding: 0; margin: 0 0 1.5rem; counter-reset: s; }
+.steps li { flex: 1; font: 700 .78rem var(--font-head); color: var(--ink-500); text-align: center; }
+.steps li::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto .3rem; border-radius: 50%; background: var(--sand-100); color: var(--ink-500); }
+.steps li.on { color: var(--red-800); } .steps li.on::before { background: var(--red-700); color: #fff; }
+.steps li.done::before { content: "✓"; background: var(--ok); color: #fff; }
+.bar { height: 6px; background: var(--sand-100); border-radius: 9px; margin-bottom: 1.6rem; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--red-700); transition: width .3s; }
+fieldset { border: 0; padding: 0; margin: 0; }
+fieldset[hidden] { display: none; }
+legend { font: 800 1.5rem var(--font-head); margin-bottom: .3rem; }
+.hint { color: var(--ink-500); margin: 0 0 1.2rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.row.three { grid-template-columns: 2fr 1fr 1fr; }
+.f { display: flex; flex-direction: column; gap: .3rem; margin-bottom: 1rem; min-width: 0; }
+.f label, .f .lbl { font-weight: 700; font-size: .95rem; }
+.f .opt { font-weight: 400; color: var(--ink-500); }
+input[type=text], input[type=email], input[type=tel], input[type=date], input[type=month], select, textarea { font: inherit; padding: .7rem .8rem; border: 1.5px solid #cdbfb3; border-radius: 8px; background: #fff; width: 100%; }
+textarea { min-height: 110px; }
+input:focus, select:focus, textarea:focus { border-color: var(--focus); outline: 2px solid #c7d6fb; }
+.choice { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choice label { display: flex; gap: .5rem; align-items: center; border: 1.5px solid #cdbfb3; border-radius: 8px; padding: .55rem .85rem; font-weight: 600; cursor: pointer; }
+.choice input:checked + span { color: var(--red-800); }
+.choice label:has(input:checked) { border-color: var(--ok); background: #eef6ef; color: #1f4a28; }   /* a chosen answer is green: go */
+.choice input { accent-color: var(--ok); }
+.choice label:has(input:checked) span { color: #1f4a28; }
+.screening .choice label:has(input[value=No]:checked) span { color: var(--red-800, #8f1f23); }
+.screening .choice label:has(input[value=No]:checked) { border-color: var(--red-700); background: #fdf3f1; color: inherit; }   /* a "No" that stops the application stays red */
+.screening .choice input[value=No] { accent-color: var(--red-700); }
+.check { display: flex; gap: .7rem; align-items: flex-start; margin-bottom: .8rem; }
+.check input { margin-top: .35rem; width: 18px; height: 18px; flex: none; }
+.err { color: var(--red-700); font-size: .9rem; font-weight: 600; }
+.invalid { border-color: var(--red-600) !important; }
+.drop { border: 2px dashed #cdbfb3; border-radius: var(--radius); padding: 1.2rem; text-align: center; background: var(--sand-50); }
+.drop.over { border-color: var(--red-700); background: #fdf3f1; }
+.files { list-style: none; padding: 0; margin: .6rem 0 0; text-align: left; }
+.files li { display: flex; justify-content: space-between; gap: .5rem; padding: .4rem .6rem; background: #fff; border: 1px solid var(--sand-200); border-radius: 6px; margin-top: .35rem; font-size: .92rem; }
+.files button { border: 0; background: none; color: var(--red-700); cursor: pointer; font-weight: 700; }
+.nav-btns { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.6rem; flex-wrap: wrap; }
+.review dl { display: grid; grid-template-columns: 200px 1fr; gap: .35rem 1rem; margin: 0 0 1rem; }
+.review dt { color: var(--ink-500); } .review dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.review h3 { border-bottom: 1px solid var(--sand-200); padding-bottom: .3rem; }
+.pos-card { display: flex; gap: 1rem; align-items: center; background: var(--sand-50); border: 1px solid var(--sand-200); border-radius: var(--radius); padding: .9rem 1rem; margin-bottom: 1.4rem; }
+.pos-card b { font-family: var(--font-head); font-size: 1.15rem; }
+.done-box { text-align: center; padding: 2.5rem 1rem; }
+.done-box .big { font-size: 3rem; }
+.saved { font-size: .85rem; color: var(--ok); min-height: 1.2em; }
+.screening { background: var(--sand-50); border: 1px solid var(--sand-200); border-radius: var(--radius); padding: .9rem 1rem; margin: 0 0 1.4rem; }
+.screening .q { margin: .6rem 0 0; } .screening .q > span { display: block; font-weight: 600; margin-bottom: .35rem; }
+.screen-stop { background: #fdf3f1; border: 1px solid #e7c6c2; border-left: 4px solid var(--red-700, #b3282d); border-radius: var(--radius); padding: .9rem 1rem; margin: 0 0 1.4rem; }
+.screen-stop b { display: block; margin-bottom: .3rem; }
+.testnote { background: #fff7e0; border: 1px solid #f0d68a; border-radius: 8px; padding: .6rem .9rem; font-size: .92rem; margin-bottom: 1.2rem; }
+@media (max-width: 600px) { .row, .row.three { grid-template-columns: 1fr; } .steps li { font-size: 0; } .review dl { grid-template-columns: 1fr; } }
+.strength { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid var(--sand-200); box-shadow: 0 -2px 12px rgba(0,0,0,.07); padding: .55rem 0 calc(.55rem + env(safe-area-inset-bottom, 0px)); }
+.strength-top { display:flex; justify-content:space-between; align-items:baseline; }
+.strength-lbl { font:800 .76rem var(--font-head); letter-spacing:.03em; text-transform:uppercase; color:var(--ink-500); }
+.strength-lbl .opt { text-transform:none; letter-spacing:0; font-weight:600; }
+.strength-pct { font:800 1.1rem var(--font-head); color:var(--red-700); }
+.strength .bar { margin:.3rem 0 0; }
+.strength[data-level=hi] .bar i { background: var(--ok); } .strength[data-level=hi] .strength-pct { color: var(--ok); }
+.strength[data-level=mid] .bar i { background: #e0a200; } .strength[data-level=mid] .strength-pct { color: #b07d00; }
+.strength-hint { margin:.25rem 0 0; font-size:.84rem; color:var(--ink-500); min-height:1.05em; }
+/* resume suggestions panel */
+.af-suggest { margin: 0 0 1.5rem; border: 1px solid #e7c6c2; border-left: 4px solid var(--gold); border-radius: var(--radius); background: #fffdf7; padding: .9rem 1rem; }
+.af-suggest .afs-head { font-size: .92rem; font-weight: 600; margin-bottom: .5rem; }
+.afs-row { display: flex; align-items: center; gap: .9rem; padding: .55rem 0; border-top: 1px solid var(--sand-200); flex-wrap: wrap; }
+.afs-info { flex: 1 1 15rem; min-width: 0; display: flex; flex-direction: column; gap: .05rem; font-size: .9rem; }
+.afs-cur { color: var(--ink-500); } .afs-new { color: var(--red-800); font-weight: 600; }
+.afs-use { padding: .4rem .85rem; font-size: .85rem; }
+.afs-actions { display: flex; gap: .8rem; align-items: center; margin-top: .7rem; flex-wrap: wrap; }
+.afs-dismiss { background: none; border: 0; color: var(--ink-500); text-decoration: underline; cursor: pointer; font: 600 .9rem var(--font-head); padding: .3rem; }
+/* desktop: two-pane layout (rail + form); collapses to one column below 900px */
+@media (min-width: 900px) {
+  .apply { max-width: 1080px; }
+  .apply-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 2.6rem; align-items: start; }
+  .apply-rail { position: sticky; top: 1.5rem; }
+  .steps { flex-direction: column; gap: .15rem; margin: 0; }
+  .steps li { flex: none; text-align: left; display: flex; align-items: center; gap: .65rem; padding: .5rem .55rem; border-radius: 8px; font-size: .9rem; }
+  .steps li::before { margin: 0; width: 26px; height: 26px; flex: none; }
+  .steps li.on { background: #fdf3f1; }
+  .pos-card { flex-direction: column; align-items: flex-start; gap: .3rem; }
+}
+.withdraw { margin: 1.6rem 0 0; border-top: 1px solid var(--sand-200); padding-top: 1rem; }
+.withdraw summary { cursor: pointer; font: 700 .92rem var(--font-head); color: var(--ink-500); }
+.withdraw[open] summary, .withdraw summary:hover { color: var(--red-800); }
+.withdraw > p { font-size: .92rem; color: var(--ink-500); margin: .7rem 0; max-width: 60ch; }
+.withdraw label { font-weight: 700; font-size: .92rem; display: block; margin-bottom: .3rem; }
+.withdraw textarea { width: 100%; font: inherit; padding: .6rem .7rem; border: 1.5px solid #cdbfb3; border-radius: 8px; }
+.wd-actions { display: flex; align-items: center; gap: 1rem; margin-top: .8rem; flex-wrap: wrap; }
+.wd-status { font-size: .88rem; color: var(--ink-500); }
+</style>{% endblock %}
+{% block main %}
+<div class="wrap apply">
+  <h1 id="ttl">Apply</h1>
+  <div class="apply-grid">
+    <aside class="apply-rail">
+      <div class="pos-card" id="poscard" hidden></div>
+      <ol class="steps" id="steps"><li>About you</li><li>Position</li><li>Experience</li><li>Documents</li><li>Review &amp; sign</li></ol>
+    </aside>
+    <div class="apply-main">
+    <p id="editnote" class="testnote" hidden>You're updating an application you already submitted. Change anything you need and save. This replaces your previous version rather than creating a new one. You can't change the position here; to apply for a different position, <a href="https://www.geofire.org/careers/" target="_blank" rel="noopener">start a new application</a>.</p>
+    <form id="app" novalidate>
+    <fieldset data-step="0">
+      <legend>About you</legend><p class="hint">We'll use this to contact you about your application.</p>
+      <div class="autofill" id="autofill"><div><b>Upload your resume first.</b> We'll read it and fill in what we can, so you just review and add anything missing.</div>
+        <input type="file" id="afResume" accept=".pdf,.doc,.docx,image/*,.heic" hidden>
+        <button type="button" class="btn btn-line" id="afBtn" onclick="document.getElementById('afResume').click()">Upload resume to autofill</button>
+        <span class="af-status" id="afStatus" role="status"></span></div>
+      <div class="af-suggest" id="afSuggest" hidden></div>
+      <div class="row"><div class="f"><label for="firstName">First name</label><input id="firstName" name="firstName" type="text" autocomplete="given-name" required></div>
+      <div class="f"><label for="lastName">Last name</label><input id="lastName" name="lastName" type="text" autocomplete="family-name" required></div></div>
+      <div class="row"><div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="f"><label for="phone">Mobile phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div></div>
+      <div class="f"><label for="street">Street address <span class="opt">(optional)</span></label><input id="street" name="street" type="text" autocomplete="street-address"></div>
+      <div class="row three"><div class="f"><label for="city">City <span class="opt">(optional)</span></label><input id="city" name="city" type="text" autocomplete="address-level2"></div>
+      <div class="f"><label for="state">State <span class="opt">(optional)</span></label><input id="state" name="state" type="text" autocomplete="address-level1" value="CA"></div>
+      <div class="f"><label for="zip">ZIP <span class="opt">(optional)</span></label><input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code"></div></div>
+    </fieldset>
+
+    <fieldset data-step="1" hidden>
+      <legend>The position</legend><p class="hint">Check the position you're applying for.</p>
+      <div class="f"><label for="positionId">Position</label><select id="positionId" name="positionId" required>
+        <option value="">Choose a position…</option>{% for p in positions %}<option value="{{ p.id }}" data-type="{{ p.type }}">{{ p.title }}{% if p.type == 'Volunteer' %} (volunteer){% endif %}</option>{% endfor %}</select></div>
+      <div class="screening" id="screening" hidden><p class="lbl">Minimum qualifications for this position</p><div id="screenQs"></div></div>
+      <div class="screen-stop" id="screenStop" role="alert" hidden></div>
+      <div class="f"><label for="heard">How did you hear about us? <span class="opt">(optional)</span></label><select id="heard" name="heard"><option value=""></option><option>Georgetown Fire website</option><option>Facebook or social media</option><option>A friend or family member</option><option>A current member of the district</option><option>Job board</option><option>School or academy</option><option>Other</option></select></div>
+      <div class="f" data-for="Paid"><label for="start">When could you start? <span class="opt">(optional)</span></label><input id="start" name="availableStart" type="date"></div>
+      <div data-for="Volunteer">
+        <div class="f"><span class="lbl" id="lvp">How would you be joining? <span class="opt">(optional)</span></span>
+          <div class="choice" role="radiogroup" aria-labelledby="lvp">
+            <label><input type="radio" name="volunteerPath" value="Academy"><span>Through the volunteer academy</span></label>
+            <label><input type="radio" name="volunteerPath" value="Already qualified"><span>I already hold firefighter / EMS qualifications</span></label></div></div>
+        <div class="check" data-show="volunteerPath=Academy"><input type="checkbox" id="academyOk" name="academyCommitment" value="Yes"><label for="academyOk">I can attend the academy: one weeknight and one full Saturday each week during the academy term.</label></div>
+        <p class="hint" data-show="volunteerPath=Already qualified">Great. If you already hold the prerequisites, you may be able to join without the academy. List your certifications on the next step and attach copies under Documents.</p>
+        <div class="f"><label for="why">Why do you want to volunteer? <span class="opt">(optional, a sentence or two is fine)</span></label><textarea id="why" name="whyVolunteer"></textarea></div>
+      </div>
+    </fieldset>
+
+    <fieldset data-step="2" hidden>
+      <legend>Experience</legend><p class="hint" data-for="Paid">Just your most recent job. Your resume covers the rest.</p><p class="hint" data-for="Volunteer">All optional. No experience is needed for the volunteer academy.</p>
+      <div class="f"><span class="lbl">Certifications and licenses you hold <span class="opt">(check any)</span></span>
+        <div class="choice" id="certs">{% for c in ['EMT','Paramedic (California license)','Firefighter I','Firefighter II','Driver/Operator','CPAT','Wildland (S-130/S-190)','CPR/BLS'] %}<label><input type="checkbox" name="certs" value="{{ c }}"><span>{{ c }}</span></label>{% endfor %}</div></div>
+      <div data-for="Paid">
+        <div class="check"><input type="checkbox" id="noJob" name="noEmployment" value="Yes"><label for="noJob">I don't have previous employment to list.</label></div>
+        <div id="jobFields">
+          <div class="row"><div class="f"><label for="emp">Most recent employer</label><input id="emp" name="employer" type="text"></div>
+          <div class="f"><label for="jt">Job title</label><input id="jt" name="jobTitle" type="text"></div></div>
+          <div class="row three"><div class="f"><label for="ejc">City and state</label><input id="ejc" name="employerCity" type="text"></div>
+          <div class="f"><label for="ef">From</label><input id="ef" name="jobFrom" type="month"></div>
+          <div class="f"><label for="et">To <span class="opt">(blank if current)</span></label><input id="et" name="jobTo" type="month"></div></div>
+        </div>
+        <div class="f"><label for="edu">Highest education <span class="opt">(optional)</span></label><select id="edu" name="education"><option value=""></option><option>High school or GED</option><option>Some college</option><option>Fire Technology certificate</option><option>Associate degree</option><option>Bachelor's degree or higher</option></select></div>
+      </div>
+      <div class="f"><span class="lbl">References <span class="opt">(optional: a professional, community or character reference)</span></span></div>
+      <div class="row three"><div class="f"><label for="r1n">Reference 1 name</label><input id="r1n" name="ref1Name" type="text"></div>
+      <div class="f"><label for="r1r">Relationship</label><input id="r1r" name="ref1Relationship" type="text"></div>
+      <div class="f"><label for="r1p">Phone</label><input id="r1p" name="ref1Phone" type="tel"></div></div>
+      <div class="row three"><div class="f"><label for="r2n">Reference 2 name</label><input id="r2n" name="ref2Name" type="text"></div>
+      <div class="f"><label for="r2r">Relationship</label><input id="r2r" name="ref2Relationship" type="text"></div>
+      <div class="f"><label for="r2p">Phone</label><input id="r2p" name="ref2Phone" type="tel"></div></div>
+      <div class="f"><label for="exp">Anything else about your experience? <span class="opt">(optional)</span></label><textarea id="exp" name="otherExperience"></textarea></div>
+    </fieldset>
+
+    <fieldset data-step="3" hidden>
+      <legend>Documents</legend><p class="hint">Photos from your phone are fine: PDF, Word, JPG, PNG or HEIC, up to 25 MB each.</p>
+      <div class="f"><span class="lbl">Resume <span class="opt" data-for="Volunteer">(optional)</span></span>
+        <div class="drop" data-drop="resume"><input type="file" id="resume" accept=".pdf,.doc,.docx,image/*,.heic" hidden><button type="button" class="btn btn-line" onclick="document.getElementById('resume').click()">Choose file</button> or drop it here<ul class="files" id="list-resume"></ul></div><span class="err" id="err-resume"></span></div>
+      <div class="f"><span class="lbl">Certifications and licenses <span class="opt">(optional: EMT or Paramedic card, driver's license, certificates)</span></span>
+        <div class="drop" data-drop="certs"><input type="file" id="certfiles" accept=".pdf,.doc,.docx,image/*,.heic" multiple hidden><button type="button" class="btn btn-line" onclick="document.getElementById('certfiles').click()">Choose files</button> or drop them here<ul class="files" id="list-certs"></ul></div></div>
+    </fieldset>
+
+    <fieldset data-step="4" hidden>
+      <legend>Review &amp; sign</legend><p class="hint">Check your answers, then sign and send.</p>
+      <div class="review" id="review"></div>
+      <div class="f"><label for="comments">Comments <span class="opt">(optional: anything else you'd like us to know)</span></label><textarea id="comments" name="comments" maxlength="4000"></textarea></div>
+      <div class="check"><input type="checkbox" id="c1" name="certifyTrue" value="Yes" required><label for="c1">The information in this application is true and complete to the best of my knowledge.</label></div>
+      <div class="check"><input type="checkbox" id="c2" name="backgroundConsent" value="Yes" required><label for="c2">I understand that a background check is part of the selection process, and I consent to the District verifying the information I've provided.</label></div>
+      <div class="f"><label for="sig">Type your full name to sign</label><input id="sig" name="signature" type="text" autocomplete="name" required></div>
+      <p class="meta">Signed electronically on <span id="sigdate"></span>.</p>
+    </fieldset>
+
+    {% if turnstile_sitekey %}<div class="cf-turnstile" data-sitekey="{{ turnstile_sitekey }}" data-appearance="interaction-only" style="margin:0 0 1rem"></div>{% endif %}
+    <div class="nav-btns" id="navbtns"><button type="button" class="btn btn-line" id="back" hidden>Back</button><span class="saved" id="saved"></span><button type="button" class="btn btn-red" id="next">Next</button></div>
+  </form>
+    <details class="withdraw" id="withdrawBox" hidden>
+      <summary>Withdraw this application</summary>
+      <p>If you no longer wish to be considered for this position, you can withdraw your application. Our recruitment team will be notified. You can re-apply later by starting a new application while the position is open.</p>
+      <label for="withdrawReason">Reason for withdrawing <span class="opt">(optional)</span></label>
+      <textarea id="withdrawReason" rows="3"></textarea>
+      <div class="wd-actions"><button type="button" class="btn btn-line" id="withdrawBtn">Withdraw my application</button><span class="wd-status" id="withdrawStatus" role="status"></span></div>
+    </details>
+    <div class="done-box" id="done" hidden><div class="big">✅</div><h2>Application received</h2><p>Thank you. Your reference number is <b id="ref"></b>. Please keep it for your records.</p><p>We've emailed you a confirmation with your reference number and a link to update your application. All applicants will be notified of the outcome of their application, so please check your email and phone regularly, including your spam folder.</p><p style="margin-top:16px"><a class="btn btn-red" href="https://www.geofire.org/careers/">Return to the careers page</a></p></div>
+    </div>
+  </div>
+</div>
+<div class="strength" id="strengthBox" data-level="lo"><div class="wrap">
+  <div class="strength-top"><span class="strength-lbl">Application strength <span class="opt">(optional)</span></span><span class="strength-pct" id="strPct">0%</span></div>
+  <div class="bar"><i id="bar" style="width:0%"></i></div>
+  <p class="strength-hint" id="strHint"></p>
+</div></div>
+{% endblock %}
+{% block scripts %}{% if turnstile_sitekey %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}<script>window.POSITIONS = {{ positions_json | safe }};</script><script src="/js/apply.js?v={{ build }}"></script>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero" style="min-height:320px">
+  <img class="bg" src="/img/{{ p.photo }}" alt="">
+  <div class="wrap"><div class="crumbs" style="color:#f3e9e4"><a href="/careers/" style="color:#f3e9e4">Careers</a></div>
+    <h1>{{ p.title }}</h1><p>{{ p.summary }}</p>
+    <a class="btn btn-gold" href="{{ apply_base }}/apply/?positionId={{ p.id }}">Apply for {{ p.title }}</a></div>
+</section>
+<div class="wrap" style="padding-block:2rem 3rem">
+  <div class="facts">
+    <div><b>Pay</b>{{ p.salary }}{% if p.salary_note %}<br><small>{{ p.salary_note }}</small>{% endif %}</div>
+    <div><b>Schedule</b>{{ p.job_type }}</div>
+    <div><b>Location</b>{{ p.location }}</div>
+    <div><b>Closing date</b>{{ p.closes_long or 'Open until filled' }}</div>
+  </div>
+  <div class="prose">
+    {% if p.type == 'Volunteer' %}{{ volunteer_html | safe }}{% endif %}
+    {% if p.description %}<h2>Job description</h2>{{ p.description | safe }}{% endif %}
+    {% if p.benefits %}<h2>Benefits</h2>{{ p.benefits | safe }}{% endif %}
+    <p style="margin-top:2rem"><a class="btn btn-red" href="{{ apply_base }}/apply/?positionId={{ p.id }}">Apply for {{ p.title }}</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="page-head"><div class="wrap"><div class="crumbs"><a href="/">Home</a>{% if section %} › {{ section.title }}{% endif %}</div><h1>{{ title }}</h1>{% if intro %}<p>{{ intro }}</p>{% endif %}</div></div>
+<div class="wrap layout">
+  <aside class="side">{% if section %}<h4>{{ section.title }}</h4><ul>{% for c in section.children %}<li><a href="{{ c.href }}"{% if c.href == href %} class="on"{% endif %}>{{ c.title }}</a></li>{% endfor %}</ul>{% endif %}</aside>
+  <div class="prose">
+    {% if years %}<nav class="year-tabs" aria-label="Years">{% for y in years %}<a href="#y{{ y }}">{{ y }}</a>{% endfor %}</nav>{% endif %}
+    {% for y, rows in groups %}
+      <h2 id="y{{ y }}">{{ y }}</h2>
+      <ul class="list-rows">{% for m in rows %}<li><span class="date">{{ m.date_short }}</span><a href="{{ m.href }}">{{ m.title }}</a></li>{% endfor %}</ul>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

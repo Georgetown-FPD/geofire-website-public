@@ -1,0 +1,99 @@
+{% extends "apply_base.html" %}
+{% block head %}<style>
+  .iv { max-width: 620px; margin: 2rem auto 4rem; padding: 0 max(16px, env(safe-area-inset-left, 0px)); }
+  .iv h1 { font: 800 1.7rem var(--font-head); margin: 0 0 .4rem; text-wrap: balance; }
+  .iv .lede { color: var(--ink-500); margin: 0 0 1.4rem; }
+  .when { background: #fff; border: 1px solid var(--sand-200); border-left: 5px solid var(--red-700); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.6rem; }
+  .when div { margin: .2rem 0; } .when b { display: inline-block; min-width: 82px; color: var(--ink-500); font-weight: 600; }
+  .choices { display: grid; gap: .7rem; }
+  .choice { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid var(--sand-200); border-radius: 10px; padding: 1rem 1.1rem; font: inherit; cursor: pointer; }
+  .choice:hover, .choice[aria-pressed=true] { border-color: var(--red-700); }
+  .choice strong { display: block; font: 700 1.05rem var(--font-head); margin-bottom: .15rem; }
+  .choice span { color: var(--ink-500); font-size: .93rem; }
+  .more { margin-top: 1rem; } .more label { display: block; font-weight: 700; margin-bottom: .35rem; }
+  .more textarea { width: 100%; box-sizing: border-box; min-height: 100px; font: inherit; padding: .6rem .7rem; border: 1px solid var(--sand-200); border-radius: 6px; }
+  .check { display: flex; gap: .6rem; align-items: flex-start; margin-top: .8rem; }
+  .check input { width: 20px; height: 20px; margin-top: .15rem; accent-color: var(--red-700); }
+  .send { margin-top: 1.2rem; }
+  .done { background: #e4f0e6; border: 1px solid #b9d8bf; border-radius: 10px; padding: 1.1rem 1.2rem; }
+  .done.warn { background: #fff3d6; border-color: #ecd9a0; }
+  .err { color: var(--red-700); font-weight: 600; margin-top: .8rem; }
+</style>{% endblock %}
+{% block main %}
+<div class="iv">
+  <div id="loading" class="lede">Loading your invitation…</div>
+  <div id="bad" hidden><h1>This link isn't working</h1><p class="lede" id="badMsg"></p><p>Questions? Email <b>recruitment@geofire.org</b>.</p></div>
+  <div id="ivMain" hidden>
+    <h1 id="hello"></h1>
+    <p class="lede" id="intro"></p>
+    <div class="when" id="when"></div>
+    <div id="already" class="done" hidden></div>
+    <div id="form">
+      <h2 style="font:800 1.15rem var(--font-head);margin:1.4rem 0 .8rem" id="askHead">Can you make it?</h2>
+      <div class="choices">
+        <button type="button" class="choice" data-r="confirm"><strong>Yes, I'll be there</strong><span>Confirm this date and time.</span></button>
+        <button type="button" class="choice" data-r="reschedule"><strong>I need a different time</strong><span>Tell us which days and times work for you.</span></button>
+        <button type="button" class="choice" data-r="decline"><strong>I can't make it</strong><span>Let us know you won't be attending.</span></button>
+      </div>
+      <div class="more" id="moreReschedule" hidden><label for="msgR">Which days and times work for you?</label><textarea id="msgR" maxlength="1500" placeholder="For example: weekdays after 3 PM, or any time Dec 14 to 16."></textarea></div>
+      <div class="more" id="moreDecline" hidden><label for="msgD">Anything you'd like to tell us? <span style="font-weight:400;color:var(--ink-500)">(optional)</span></label><textarea id="msgD" maxlength="1500"></textarea>
+        <label class="check"><input type="checkbox" id="withdraw"><span>I'd also like to <b>withdraw my application</b> for this position.</span></label></div>
+      <div class="send" id="sendRow" hidden><button type="button" class="btn btn-red" id="sendBtn">Send my answer</button><div class="err" id="err" role="alert"></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  'use strict';
+  var el = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var t = new URLSearchParams(location.search).get('t') || '', choice = null, D = null;
+  function nice(d, tm) {
+    var date = d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
+    var time = ''; if (tm) { var p = tm.split(':'), h = +p[0]; time = ((h % 12) || 12) + ':' + p[1] + (h >= 12 ? ' PM' : ' AM'); }
+    return [date, time];
+  }
+  var SAID = { confirm: "You confirmed you'll be there. Thank you, we'll see you then.", reschedule: "You asked for a different time. We'll be in touch with a new time soon.",
+               decline: "You let us know you can't make it. Thank you for telling us." };
+  function showAnswer(r) {
+    el('already').hidden = false; el('already').className = 'done' + (r.type === 'confirm' ? '' : ' warn');
+    el('already').innerHTML = '<b>' + esc(SAID[r.type] || 'We have your answer.') + '</b>' + (r.withdraw ? '<p style="margin:.5rem 0 0">Your application has been withdrawn.</p>' : '') +
+      (r.withdraw ? '' : '<p style="margin:.5rem 0 0">Plans changed? You can send a new answer below.</p>');
+    el('form').hidden = !!r.withdraw; el('askHead').textContent = 'Change your answer';
+  }
+  function pick(r) {
+    choice = r;
+    document.querySelectorAll('.choice').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.r === r ? 'true' : 'false'); });
+    el('moreReschedule').hidden = r !== 'reschedule'; el('moreDecline').hidden = r !== 'decline'; el('sendRow').hidden = false; el('err').textContent = '';
+    el('sendBtn').textContent = r === 'confirm' ? 'Confirm' : 'Send my answer';
+  }
+  document.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { pick(b.dataset.r); }; });
+  el('sendBtn').onclick = function () {
+    var msg = choice === 'reschedule' ? el('msgR').value.trim() : choice === 'decline' ? el('msgD').value.trim() : '';
+    if (choice === 'reschedule' && !msg) { el('err').textContent = 'Tell us which days and times work for you.'; return; }
+    el('sendBtn').disabled = true; el('err').textContent = '';
+    fetch('/api/interview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: t, response: choice, message: msg, withdraw: choice === 'decline' && el('withdraw').checked }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        el('sendBtn').disabled = false;
+        if (!x.ok) { el('err').textContent = x.d.message || x.d.error || 'Something went wrong. Please try again.'; return; }
+        showAnswer(x.d.response); el('sendRow').hidden = true; el('moreReschedule').hidden = el('moreDecline').hidden = true;
+        document.querySelectorAll('.choice').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }).catch(function () { el('sendBtn').disabled = false; el('err').textContent = "We couldn't reach the server. Check your connection and try again."; });
+  };
+  fetch('/api/interview?t=' + encodeURIComponent(t), { cache: 'no-store' }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (x) {
+    el('loading').hidden = true;
+    if (!x.ok) { el('bad').hidden = false; el('badMsg').textContent = x.d.message || "We couldn't find this invitation. Please use the link in your most recent email from Georgetown Fire."; return; }
+    D = x.d; var w = nice(D.date, D.time);
+    el('hello').textContent = 'Hi ' + (D.first_name || 'there') + ', you\'re invited: ' + (D.name || 'Interview');
+    el('intro').textContent = 'For the ' + D.position + ' position with Georgetown Fire (reference ' + D.reference + ').';
+    el('when').innerHTML = '<div><b>Date</b> ' + esc(w[0]) + '</div><div><b>Time</b> ' + esc(w[1]) + (D.minutes ? ' <span style="color:var(--ink-500)">(about ' + (D.minutes >= 60 ? (D.minutes / 60) + ' hour' + (D.minutes > 60 ? 's' : '') : D.minutes + ' minutes') + ')</span>' : '') + '</div>' +
+      '<div><b>Location</b> ' + esc(D.location) + '</div>' + (D.notes ? '<div style="margin-top:.5rem">' + esc(D.notes) + '</div>' : '');
+    el("ivMain").hidden = false;
+    if (D.past) { el('form').hidden = true; el('already').hidden = false; el('already').className = 'done warn'; el('already').textContent = 'This interview date has passed. If you need to reach us, reply to the invitation email.'; return; }
+    if (D.response) showAnswer(D.response);
+  }).catch(function () { el('loading').textContent = "We couldn't load your invitation. Check your connection and refresh the page."; });
+})();
+</script>{% endblock %}

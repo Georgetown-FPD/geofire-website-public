@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Score candidates &middot; Georgetown Fire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v={{ build }}">
+<link rel="stylesheet" href="/css/admin.css?v={{ build }}">
+<style>
+  .adm { max-width: 760px; }
+  .cand { background: #fff; border: 1px solid var(--sand-200); border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+  .cand h3 { margin: 0; font: 800 1.12rem var(--font-head); }
+  .cand .meta { font-size: .88rem; color: var(--ink-500); margin: .15rem 0 .7rem; }
+  .scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: .3rem; }
+  .scale button { font: 700 1rem var(--font-head); padding: .55rem 0; border: 1px solid var(--sand-200); border-radius: 6px; background: #fff; cursor: pointer; color: var(--ink-900); }
+  .scale button[aria-pressed=true] { background: var(--red-700); border-color: var(--red-700); color: #fff; }
+  .ends { display: flex; justify-content: space-between; font-size: .75rem; color: var(--ink-500); margin-top: .25rem; }
+  .cand textarea { width: 100%; box-sizing: border-box; font: inherit; margin-top: .6rem; padding: .5rem .6rem; border: 1px solid var(--sand-200); border-radius: 6px; min-height: 2.6rem; resize: vertical; }
+  .skip { background: none; border: 0; color: var(--ink-500); font-size: .85rem; text-decoration: underline; cursor: pointer; padding: .3rem 0; }
+  .row2 { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: .5rem; }
+  .absent { font: 700 .85rem var(--font-head); border: 1px solid var(--sand-200); background: #fff; border-radius: 6px; padding: .45rem .8rem; cursor: pointer; color: var(--ink-700); }
+  .absent[aria-pressed=true] { background: var(--ink-700); border-color: var(--ink-700); color: #fff; }
+  .cand.away .scale button { opacity: .35; }
+  .state { font-size: .82rem; color: var(--ink-500); }
+  .savebar { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--sand-200); padding: .8rem max(16px, env(safe-area-inset-left,0px)) calc(.8rem + env(safe-area-inset-bottom,0px)); display: flex; gap: .8rem; align-items: center; justify-content: center; flex-wrap: wrap; z-index: 5; }
+  @media (max-width: 420px) { .scale { grid-template-columns: repeat(5, 1fr); } }
+</style>
+</head>
+<body>
+<header class="adm-head"><div class="wrap"><b>Georgetown Fire &middot; Score candidates</b><div class="who"><span id="whoami"></span></div></div></header>
+<main class="adm">
+  <div id="box"><p class="muted">Loading…</p></div>
+</main>
+<div class="savebar" id="bar" hidden><button class="btn-p" type="button" id="save">Save my scores</button><span class="msg" id="msg" role="status"></span></div>
+<script>
+(function () {
+  'use strict';
+  var el = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var R = new URLSearchParams(location.search).get('r') || '', S = { scores: {}, absent: {}, notes: {} }, dirty = false;
+  var fmt = function (d) { var t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
+  function mark() { dirty = true; el('msg').textContent = ''; }
+  function render(d) {
+    el('whoami').textContent = d.me.name || d.me.email;
+    var done = Object.keys(S.scores).length + Object.keys(S.absent).length;
+    el('box').innerHTML = '<section><h2>' + esc(d.title) + '</h2><p class="lede">' + esc(d.intro) + '</p><p class="small muted">Score each candidate from 1 (low) to 10 (high). Tap a score again to clear it. If you weren\'t at someone\'s interview, tap "I wasn\'t there": they get no score from you, which counts neither for nor against them. Other board members don\'t see your scores; the chief gets the combined ranking. You can come back and change them until scoring closes.</p>' +
+      (d.open ? '' : '<p class="msg bad">Scoring has closed.</p>') + '</section>' +
+      d.candidates.map(function (c) {
+        var v = S.scores[c.id], away = !!S.absent[c.id];
+        return '<div class="cand' + (away ? ' away' : '') + '" data-id="' + esc(c.id) + '"><h3>' + esc(c.name) + '</h3><div class="meta">Applied ' + esc(fmt(c.applied)) + (c.url ? ' &middot; <a href="' + esc(c.url) + '" target="_blank" rel="noopener">Open application</a>' : '') + '</div>' +
+          '<div class="scale" role="group" aria-label="Score for ' + esc(c.name) + '">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
+            return '<button type="button" data-n="' + n + '" aria-pressed="' + (v === n) + '"' + (d.open ? '' : ' disabled') + '>' + n + '</button>'; }).join('') + '</div>' +
+          '<div class="ends"><span>1 low</span><span>10 high</span></div>' +
+          '<div class="row2"><span class="state">' + (v ? 'Your score: ' + v + (d.open ? ' &middot; <button type="button" class="skip" data-clear>Clear</button>' : '') : away ? 'Not scored: you weren\'t there' : 'Not scored yet') + '</span>' +
+          '<button type="button" class="absent" data-away aria-pressed="' + away + '"' + (d.open ? '' : ' disabled') + '>I wasn\'t there</button></div>' +
+          '<textarea placeholder="Comments (optional)" data-note' + (d.open ? '' : ' disabled') + '>' + esc(S.notes[c.id] || '') + '</textarea></div>';
+      }).join('');
+    el('bar').hidden = !d.open;
+    el('save').textContent = 'Save my scores (' + done + ' of ' + d.candidates.length + ')';
+  }
+  var D;
+  el('box').addEventListener('click', function (e) {
+    var card = e.target.closest('.cand'); if (!card) return;
+    var b = e.target.closest('[data-n]');
+    var id = card.dataset.id;
+    if (b) {   // tapping the chosen score again clears it
+      if (S.scores[id] === +b.dataset.n) delete S.scores[id]; else { S.scores[id] = +b.dataset.n; delete S.absent[id]; }
+      mark(); render(D);
+    }
+    if (e.target.closest('[data-clear]')) { delete S.scores[id]; mark(); render(D); }
+    if (e.target.closest('[data-away]')) { if (S.absent[id]) delete S.absent[id]; else { S.absent[id] = true; delete S.scores[id]; } mark(); render(D); }
+  });
+  el('box').addEventListener('input', function (e) { if (e.target.matches('[data-note]')) { S.notes[e.target.closest('.cand').dataset.id] = e.target.value; mark(); } });
+  el('save').onclick = function () {
+    el('save').disabled = true; el('msg').className = 'msg'; el('msg').textContent = 'Saving…';
+    fetch('/api/rank', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r: R, scores: S.scores, absent: Object.keys(S.absent), notes: S.notes }) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Could not save.'); return d; }); })
+      .then(function (d) {
+        dirty = false; el('save').disabled = false; el('msg').className = 'msg good';
+        var n = d.scored + d.absent;
+        el('msg').textContent = n === d.of ? 'Saved. Thank you!' : 'Saved ' + n + ' of ' + d.of + '. You can finish the rest any time.';
+      }).catch(function (x) { el('save').disabled = false; el('msg').className = 'msg bad'; el('msg').textContent = x.message; });
+  };
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  fetch('/api/rank?r=' + encodeURIComponent(R), { cache: 'no-store', redirect: 'manual' }).then(function (r) {
+    if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 0) { location.href = '/.auth/login/aad?post_login_redirect_uri=' + encodeURIComponent(location.pathname + location.search); throw 0; }
+    return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'That didn\'t load.'); return d; });
+  }).then(function (d) {
+    D = d; S.scores = (d.mine && d.mine.scores) || {}; S.notes = (d.mine && d.mine.notes) || {};
+    S.absent = {}; ((d.mine && d.mine.absent) || []).forEach(function (k) { S.absent[k] = true; }); render(d);
+  }).catch(function (x) { if (x !== 0) el('box').innerHTML = '<section><h2>That didn\'t load</h2><p class="msg bad">' + esc(x.message) + '</p></section>'; });
+})();
+</script>
+</body>
+</html>

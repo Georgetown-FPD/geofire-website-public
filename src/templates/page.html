@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="page-head"><div class="wrap">
+  <div class="crumbs"><a href="/">Home</a>{% if section %} › {{ section.title }}{% endif %}</div>
+  <h1>{{ title }}</h1>{% if date_long %}<div class="meta">{{ date_long }}</div>{% endif %}
+</div></div>
+<div class="wrap layout">
+  <aside class="side">{% if section %}<h4>{{ section.title }}</h4><ul>{% for c in section.children %}<li><a href="{{ c.href }}"{% if c.href == href %} class="on"{% endif %}>{{ c.title }}</a></li>{% endfor %}</ul>{% endif %}</aside>
+  <article class="prose">{{ body | safe }}
+  {% if source %}<p class="meta" style="margin-top:2rem;font-size:.85rem;color:var(--ink-500)">Preview copy of <a href="{{ source }}">{{ source }}</a>. Documents still open from the current website.</p>{% endif %}
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Application Stats &middot; Georgetown Fire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v={{ build }}">
+<style>
+  body { background: var(--sand-50); color: var(--ink-900); }
+  .adm-head { background: var(--red-900); color: #fff; }
+  .adm-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .9rem; flex-wrap: wrap; }
+  .adm-head b { font: 800 1.15rem var(--font-head); letter-spacing: .3px; }
+  .adm-head nav { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .adm-head nav a { background: transparent; border: 1px solid rgba(255,255,255,.35); }
+  .adm-head nav a[aria-current] { background: #fff; color: var(--red-900); border-color: #fff; }
+  .adm-head .who { font-size: .9rem; opacity: .9; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .adm-head a, .adm-head button { color: #fff; font: 700 .85rem var(--font-head); text-decoration: none; background: rgba(255,255,255,.14); border: 0; border-radius: 6px; padding: .4rem .8rem; cursor: pointer; }
+  .adm { max-width: var(--wrap); margin: 0 auto; padding: 1.6rem max(16px, env(safe-area-inset-left,0px)) 4rem; }
+  .muted { color: var(--ink-500); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .tile { background: #fff; border: 1px solid var(--sand-200); border-radius: var(--radius); padding: 1rem 1.1rem; }
+  .tile .n { font: 800 1.8rem var(--font-head); color: var(--red-800); line-height: 1.1; }
+  .tile .l { font-size: .82rem; color: var(--ink-500); margin-top: .2rem; }
+  section { background: #fff; border: 1px solid var(--sand-200); border-radius: var(--radius); padding: 1.2rem 1.3rem; margin-bottom: 1.6rem; }
+  section > h2 { font: 800 1.15rem var(--font-head); margin: 0 0 1rem; color: var(--ink-900); }
+  .bars { display: flex; flex-direction: column; gap: .55rem; }
+  .barrow { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: .8rem; font-size: .9rem; }
+  .barrow .track { background: var(--sand-100); border-radius: 6px; height: 16px; overflow: hidden; }
+  .barrow .track i { display: block; height: 100%; background: var(--red-700); }
+  .barrow .v { font-weight: 700; min-width: 56px; text-align: right; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip { background: var(--sand-100); border: 1px solid var(--sand-200); border-radius: 999px; padding: .3rem .7rem; font-size: .85rem; }
+  .chip b { color: var(--red-800); }
+  .tablewrap { overflow-x: auto; }
+  table.apps { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  table.apps th { text-align: left; color: var(--ink-500); font: 700 .78rem var(--font-head); text-transform: uppercase; letter-spacing: .03em; padding: .5rem .6rem; border-bottom: 2px solid var(--sand-200); }
+  table.apps td { padding: .55rem .6rem; border-bottom: 1px solid var(--sand-100); vertical-align: top; }
+  table.apps tr.app { cursor: pointer; }
+  table.apps tr.app:hover { background: var(--sand-50); }
+  .pill { display: inline-block; font-size: .78rem; font-weight: 700; padding: .12rem .5rem; border-radius: 999px; }
+  .pill.ok { background: #e4f0e6; color: var(--ok); }
+  .pill.no { background: #f6e4e2; color: var(--red-800); }
+  .detail td { background: var(--sand-50); }
+  .detail dl { display: grid; grid-template-columns: 150px 1fr; gap: .25rem .8rem; margin: 0; }
+  .detail dt { color: var(--ink-500); } .detail dd { margin: 0; }
+  .err { color: var(--red-700); }
+  .tl { margin-top: 1rem; } .tl-bar { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; font-size: .85rem; margin-bottom: .5rem; }
+  .tl-list { max-height: 520px; overflow: auto; background: #fff; border: 1px solid var(--sand-200); border-radius: 8px; font: .8rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .tl-row { display: grid; grid-template-columns: 88px 64px 130px 1fr; gap: .6rem; padding: .18rem .6rem; border-bottom: 1px solid var(--sand-100); }
+  .tl-row.srv { background: #f4f6fb; } .tl-row.bad { background: #fdecea; color: #7a1d21; font-weight: 600; } .tl-row.step { background: #eef6ef; font-weight: 700; }
+  .tl-row .k { color: var(--ink-500); } .tl-row.bad .k { color: inherit; }
+  table.log td { font-size: .82rem; } table.log tr.bad td { background: #fdecea; color: #7a1d21; }
+  @media (max-width: 560px) { .barrow { grid-template-columns: 90px 1fr auto; } .detail dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="adm-head"><div class="wrap">
+  <b>Georgetown Fire &middot; Recruitment</b>
+  {% set navcur = "s" %}{% include "_recnav.html" %}
+  <div class="who"><span id="whoami"></span><button type="button" id="refresh">Refresh</button><a href="/.auth/logout?post_logout_redirect_uri=/manage/stats/">Sign out</a></div>
+</div></header>
+<main class="adm">
+  <p id="status" class="muted">Loading usage metrics&hellip;</p>
+  <div id="denied" hidden><section><h2>You don't have access yet</h2><p class="muted">You're signed in, but your account hasn't been given access to the recruitment pages. Ask an admin to add you on the Access page.</p></section></div>
+  <div id="content" hidden>
+    <div class="tiles" id="tiles"></div>
+    <section><h2>Where applicants spend time</h2><p class="muted" style="margin-top:-.6rem">Average time on each step (completed and in-progress sessions).</p><div class="bars" id="funnel"></div></section>
+    <section><h2>How far people get</h2><p class="muted" style="margin-top:-.6rem">Share of sessions that reached each step.</p><div class="bars" id="reach"></div></section>
+    <section><h2>Where applicants come from</h2><p class="muted" style="margin-top:-.6rem">The site or link that brought each session in, and how many of those submitted.</p><div class="bars" id="sources"></div></section>
+    <section><h2>Resume autofill</h2><div id="resumeStats"></div><h3 style="font:700 .95rem var(--font-head);margin:1rem 0 .5rem">Fields the resume filled most often</h3><div class="chips" id="fieldChips"></div></section>
+    <section><h2>Applications <span class="muted" id="count" style="font-size:.9rem;font-weight:400"></span></h2><div class="tablewrap"><table class="apps" id="tbl"><thead><tr><th>Reference</th><th>Name</th><th>Position</th><th>Came from</th><th>Started</th><th>Status</th><th>Time</th><th>Uploader</th><th>Autofill</th><th>Complete</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+    <section><h2>Server log <span class="muted" id="logcount" style="font-size:.9rem;font-weight:400"></span></h2>
+      <div class="tl-bar"><label><input type="checkbox" id="logErr"> Errors only</label>
+        <label>Function <select id="logFn"><option value="">All</option></select></label>
+        <label>Search <input type="search" id="logQ" placeholder="session, reference, text"></label></div>
+      <div class="tablewrap" style="max-height:600px;overflow:auto"><table class="apps log"><thead><tr><th>Time</th><th>Function</th><th>Result</th><th>ms</th><th>Session</th><th>Detail</th></tr></thead><tbody id="logRows"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<script>window.POS = {{ positions_json | safe }};</script>
+<script>
+(function () {
+  var posMap = {}; (window.POS || []).forEach(function (p) { posMap[p.id] = p.title; });
+  var el = function (id) { return document.getElementById(id); };
+  function fmtMs(ms) { ms = Math.round((ms || 0) / 1000); if (ms < 60) return ms + 's'; var m = Math.floor(ms / 60); return m + 'm ' + (ms % 60) + 's'; }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function dateShort(iso) { try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return iso || ''; } }
+  function total(steps) { var t = 0; for (var k in (steps || {})) t += steps[k] || 0; return t; }
+  var STEP_NAMES = ['About you', 'Position', 'Experience', 'Documents', 'Review & sign'];
+
+  function tile(n, l) { return '<div class="tile"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>'; }
+  function bar(label, value, max, display) {
+    var w = max ? Math.round(value / max * 100) : 0;
+    return '<div class="barrow"><span>' + esc(label) + '</span><span class="track"><i style="width:' + w + '%"></i></span><span class="v">' + display + '</span></div>';
+  }
+
+  function render(rows) {
+    var started = rows.length;
+    var sub = rows.filter(function (r) { return r.submitted; });
+    var submitted = sub.length;
+    var withUploader = rows.filter(function (r) { return r.resume && r.resume.uploaded; }).length;
+    var tried = rows.filter(function (r) { return r.resume && r.resume.autofillTried; });
+    var avgFilled = tried.length ? (tried.reduce(function (a, r) { return a + (r.resume.filled || 0); }, 0) / tried.length) : 0;
+    var subTimes = sub.map(function (r) { return total(r.steps); }).filter(function (t) { return t > 0; });
+    var avgTime = subTimes.length ? subTimes.reduce(function (a, b) { return a + b; }, 0) / subTimes.length : 0;
+    var mobile = rows.filter(function (r) { return r.mobile; }).length;
+
+    el('tiles').innerHTML = [
+      tile(started, 'Sessions started'),
+      tile(submitted, 'Submitted'),
+      tile(pct(started - submitted, started) + '%', 'Abandoned'),
+      tile(pct(withUploader, started) + '%', 'Used resume uploader'),
+      tile(avgFilled ? avgFilled.toFixed(1) : '0', 'Avg fields autofilled'),
+      tile(avgTime ? fmtMs(avgTime) : '0s', 'Avg time to submit'),
+      tile(pct(mobile, started) + '%', 'On mobile'),
+      tile(LOG.filter(isBadLog).length, 'API errors (30 days)'),
+      tile(rows.filter(function (r) { return r.lastEvent && /error|failed/.test(r.lastEvent.k || ''); }).length, 'Sessions ending on an error')
+    ].join('');
+
+    // avg time per step
+    var stepAvg = [], maxStep = 0;
+    for (var s = 0; s < 5; s++) {
+      var vals = rows.map(function (r) { return (r.steps || {})[s] || 0; }).filter(function (v) { return v > 0; });
+      var avg = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : 0;
+      stepAvg.push(avg); if (avg > maxStep) maxStep = avg;
+    }
+    el('funnel').innerHTML = stepAvg.map(function (a, i) { return bar(STEP_NAMES[i], a, maxStep, fmtMs(a)); }).join('');
+
+    // how far people reach
+    el('reach').innerHTML = STEP_NAMES.map(function (nm, i) {
+      var c = rows.filter(function (r) { return (r.stepsReached || 0) >= i + 1; }).length;
+      return bar(nm, c, started, pct(c, started) + '%');
+    }).join('');
+
+    // resume stats
+    var conflicts = tried.reduce(function (a, r) { return a + (r.resume.conflicts || 0); }, 0);
+    var tooLarge = rows.filter(function (r) { return r.resume && r.resume.tooLarge; }).length;
+    el('resumeStats').innerHTML = '<div class="chips">' +
+      '<span class="chip"><b>' + withUploader + '</b> uploaded a resume</span>' +
+      '<span class="chip"><b>' + tried.length + '</b> used autofill</span>' +
+      '<span class="chip"><b>' + avgFilled.toFixed(1) + '</b> avg fields filled</span>' +
+      '<span class="chip"><b>' + conflicts + '</b> suggestion conflicts offered</span>' +
+      '<span class="chip"><b>' + tooLarge + '</b> too large to read</span></div>';
+    var tally = {};
+    tried.forEach(function (r) { (r.resume.fields || []).forEach(function (f) { tally[f] = (tally[f] || 0) + 1; }); });
+    var fields = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; });
+    el('fieldChips').innerHTML = fields.length ? fields.map(function (f) { return '<span class="chip">' + esc(f) + ' <b>' + tally[f] + '</b></span>'; }).join('') : '<span class="muted">No autofill data yet.</span>';
+
+    // sources
+    var src = {};
+    rows.forEach(function (r) { var k = r.srcLabel || 'Not recorded (before Dec 2)'; src[k] = src[k] || { n: 0, sub: 0 }; src[k].n++; if (r.submitted) src[k].sub++; });
+    el('sources').innerHTML = Object.keys(src).sort(function (a, b) { return src[b].n - src[a].n; }).map(function (k) {
+      return bar(k, src[k].n, started, src[k].n + ' (' + src[k].sub + ' submitted)'); }).join('') || '<span class="muted">No sessions yet.</span>';
+
+    // table
+    el('count').textContent = '(' + started + ' sessions)';
+    el('rows').innerHTML = rows.map(function (r, i) {
+      var st = r.submitted ? '<span class="pill ok">Submitted</span>' : '<span class="pill no">Abandoned</span>';
+      var up = (r.resume && r.resume.uploaded) ? 'Yes' : 'No';
+      var af = (r.resume && r.resume.autofillTried) ? (r.resume.filled || 0) : '-';
+      return '<tr class="app" data-i="' + i + '">' +
+        '<td>' + esc(r.reference || '-') + '</td>' +
+        '<td>' + esc(r.name || (r.submitted ? '' : '(in progress)')) + '</td>' +
+        '<td>' + esc(posMap[r.positionId] || r.positionId || '-') + '</td>' +
+        '<td>' + esc(r.srcLabel || '-') + '</td>' +
+        '<td>' + esc(dateShort(r.startedAt)) + '</td>' +
+        '<td>' + st + (r.edit ? ' <span class="muted">(edit)</span>' : '') + '</td>' +
+        '<td>' + fmtMs(total(r.steps)) + '</td>' +
+        '<td>' + up + '</td>' +
+        '<td>' + af + '</td>' +
+        '<td>' + (r.completeness || 0) + '%</td></tr>' +
+        '<tr class="detail" data-d="' + i + '" hidden><td colspan="10"></td></tr>';
+    }).join('');
+    el('rows').querySelectorAll('tr.app').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        var i = tr.getAttribute('data-i'), d = el('rows').querySelector('tr.detail[data-d="' + i + '"]');
+        if (!d) return; d.hidden = !d.hidden;
+        if (!d.hidden && !d.dataset.filled) { d.dataset.filled = '1'; d.firstChild.innerHTML = detail(rows[i]); loadTimeline(d.querySelector('.tl')); }
+      });
+    });
+  }
+
+  function detail(r) {
+    var steps = '';
+    for (var s = 0; s < 5; s++) { if ((r.steps || {})[s]) steps += STEP_NAMES[s] + ' ' + fmtMs(r.steps[s]) + ' &middot; '; }
+    var fields = (r.resume && r.resume.fields && r.resume.fields.length) ? r.resume.fields.join(', ') : 'none';
+    return '<dl>' +
+      '<dt>Reference</dt><dd>' + esc(r.reference || '-') + '</dd>' +
+      '<dt>Session</dt><dd>' + esc(r.sid) + ' &middot; ' + esc(r.type || '') + '</dd>' +
+      '<dt>Time per step</dt><dd>' + (steps || 'n/a') + '</dd>' +
+      '<dt>Back-navigations</dt><dd>' + (r.backNav || 0) + '</dd>' +
+      '<dt>Resume</dt><dd>' + (r.resume && r.resume.uploaded ? 'uploaded, ' + Math.round((r.resume.size || 0) / 1024) + ' KB' : 'none') + (r.resume && r.resume.tooLarge ? ' (too large to auto-read)' : '') + '</dd>' +
+      '<dt>Autofill filled</dt><dd>' + esc(fields) + '</dd>' +
+      (r.resume && r.resume.error ? '<dt>Autofill error</dt><dd>' + esc(r.resume.error) + (r.resume.retried ? ' (after retry)' : '') + '</dd>' : '') +
+      '<dt>Suggestions offered</dt><dd>' + ((r.resume && r.resume.conflicts) || 0) + '</dd>' +
+      '<dt>Errors</dt><dd><span class="err">' + (r.errValidation || 0) + ' validation, ' + (r.errSubmit || 0) + ' submit</span></dd>' +
+      '<dt>Device</dt><dd>' + (r.mobile ? 'mobile' : 'desktop') + ', ' + (r.deviceW || '?') + 'px wide</dd>' +
+      srcDetail(r.source || {}) +
+      '<dt>Events logged</dt><dd>' + (r.eventCount || 0) + (r.lastEvent && r.lastEvent.k ? ' &middot; last: ' + esc(r.lastEvent.k + ' ' + (r.lastEvent.d || '')) : '') + '</dd>' +
+      '</dl><div class="tl" data-sid="' + esc(r.sid) + '" data-start="' + esc(r.startedAt || '') + '"><div class="tl-bar"><b>Timeline</b>' +
+      '<label><input type="checkbox" class="tl-err"> Errors only</label><label><input type="checkbox" class="tl-noise" checked> Field focus/leave</label>' +
+      '<span class="muted tl-n"></span></div><div class="tl-list">Loading timeline…</div></div>';
+  }
+
+  function srcDetail(s) {
+    if (!s || !s.label) return '<dt>Came from</dt><dd class="muted">not recorded (session before arrival tracking)</dd>';
+    var tags = Object.keys(s.tags || {}).map(function (k) { return k + '=' + s.tags[k]; }).join(', ');
+    var fs = s.firstSource || {};
+    return '<dt>Came from</dt><dd><b>' + esc(s.label) + '</b>' + (s.app ? ' &middot; inside the ' + esc(s.app) : '') + '</dd>' +
+      '<dt>Referring page</dt><dd>' + (s.ref ? esc(s.ref) : '<span class="muted">none sent (typed, bookmark, email or text app, or the site hid it)</span>') + '</dd>' +
+      (tags ? '<dt>Link tags</dt><dd>' + esc(tags) + '</dd>' : '') +
+      ((s.clicks || []).length ? '<dt>Ad / click ids</dt><dd>' + esc(s.clicks.join(', ')) + '</dd>' : '') +
+      '<dt>Visit</dt><dd>#' + (s.visit || 1) + ' in this browser' + (s.visit > 1 && s.firstSeen ? ' &middot; first came ' + esc(dateShort(s.firstSeen)) + ' from ' + esc(fs.label || '?') + (fs.ref ? ' (' + esc(fs.ref) + ')' : '') : '') + '</dd>' +
+      '<dt>Their clock</dt><dd>' + esc((s.localTime || '') + ' ' + (s.tz || '')) + '</dd>' +
+      '<dt>Browser</dt><dd>' + esc(s.ua || '') + '</dd>' +
+      '<dt>Screen</dt><dd>' + esc(s.screen || '') + (s.touch ? ', touch' : '') + (s.dark ? ', dark mode' : '') + (s.standalone ? ', home-screen app' : '') +
+        (s.net ? ' &middot; network ' + esc(s.net) : '') + (s.cores ? ' &middot; ' + s.cores + ' cores' : '') + (s.mem ? ', ' + s.mem + ' GB+' : '') + ' &middot; languages ' + esc(s.langs || '') + '</dd>';
+  }
+  // ---- debug timeline: the browser's events (relative ms from session start) merged with server log lines
+  var BAD = /error|failed|stop|validation|offline|invalid|timed out|exception/i;
+  function isBadLog(l) { var c = String(l.status || ''); return c === 'exception' || (/^\d+$/.test(c) && +c >= 400) || /FAILED|failed/.test(l.detail || ''); }
+  function hhmmss(ms) { var d = new Date(ms); return d.toLocaleTimeString('en-US', { hour12: false }) + '.' + String(d.getMilliseconds()).padStart(3, '0'); }
+  function loadTimeline(box) {
+    var sid = box.getAttribute('data-sid'), t0 = Date.parse(box.getAttribute('data-start')) || 0, list = box.querySelector('.tl-list');
+    fetch('/api/metrics-admin?sid=' + encodeURIComponent(sid)).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (data) {
+      var items = (data.events || []).map(function (e) { return { at: t0 + (e.t || 0), rel: e.t || 0, k: e.k, d: e.d, srv: false }; });
+      (data.log || []).forEach(function (l) { var at = Date.parse(l.ts); items.push({ at: at, rel: at - t0, k: 'server ' + l.fn, d: l.status + (l.ms >= 0 ? ' in ' + l.ms + ' ms' : '') + (l.detail ? ' | ' + l.detail : ''), srv: true, bad: isBadLog(l) }); });
+      items.sort(function (a, b) { return a.at - b.at; });
+      function draw() {
+        var onlyErr = box.querySelector('.tl-err').checked, noise = box.querySelector('.tl-noise').checked;
+        var shown = items.filter(function (x) { var bad = x.bad || BAD.test(x.k); if (onlyErr && !bad) return false; if (!noise && /^(focus|leave)$/.test(x.k)) return false; return true; });
+        box.querySelector('.tl-n').textContent = shown.length + ' of ' + items.length + ' events';
+        list.innerHTML = shown.length ? shown.map(function (x) {
+          var cls = 'tl-row' + (x.srv ? ' srv' : '') + ((x.bad || BAD.test(x.k)) ? ' bad' : '') + (x.k === 'step' ? ' step' : '');
+          return '<div class="' + cls + '"><span>' + hhmmss(x.at) + '</span><span class="k">+' + fmtMs(Math.max(0, x.rel)) + '</span><span class="k">' + esc(x.k) + '</span><span>' + esc(x.d) + '</span></div>';
+        }).join('') : '<div class="tl-row"><span></span><span></span><span></span><span class="muted">No events recorded for this session (sessions before the debug log only have the summary above).</span></div>';
+      }
+      box.querySelector('.tl-err').onchange = draw; box.querySelector('.tl-noise').onchange = draw; draw();
+    }).catch(function (e) { list.innerHTML = '<span class="err">Could not load the timeline (' + esc(e.message) + ').</span>'; });
+  }
+  var LOG = [];
+  function renderLog() {
+    var onlyErr = el('logErr').checked, fn = el('logFn').value, q = (el('logQ').value || '').toLowerCase();
+    var rows = LOG.filter(function (l) { return (!onlyErr || isBadLog(l)) && (!fn || l.fn === fn) && (!q || JSON.stringify(l).toLowerCase().indexOf(q) >= 0); });
+    el('logcount').textContent = '(' + rows.length + ' of ' + LOG.length + ' calls, last 30 days)';
+    el('logRows').innerHTML = rows.slice(0, 1500).map(function (l) {
+      return '<tr class="' + (isBadLog(l) ? 'bad' : '') + '"><td>' + esc(dateShort(l.ts)) + '</td><td>' + esc(l.fn) + '</td><td>' + esc(l.status) + '</td><td>' + (l.ms >= 0 ? l.ms : '') + '</td><td>' + esc(l.sid || '') + '</td><td>' + esc(l.detail || '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="muted">No server log lines yet.</td></tr>';
+  }
+  ['logErr', 'logFn'].forEach(function (id) { el(id).addEventListener('change', renderLog); }); el('logQ').addEventListener('input', renderLog);
+
+  function load() {
+    el('status').hidden = false; el('status').textContent = 'Loading usage metrics…';
+    el('content').hidden = true; el('denied').hidden = true;
+    fetch('/api/metrics-admin', { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      if (r.status === 403) { el('status').hidden = true; el('denied').hidden = false; return null; }
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (!data) return;
+      var rows = (data.rows || []);
+      LOG = data.log || [];
+      var fns = {}; LOG.forEach(function (l) { fns[l.fn] = 1; });
+      el('logFn').innerHTML = '<option value="">All</option>' + Object.keys(fns).sort().map(function (f) { return '<option>' + esc(f) + '</option>'; }).join('');
+      renderLog();
+      el('status').hidden = true; el('content').hidden = false;
+      if (!rows.length) { el('tiles').innerHTML = '<div class="tile"><div class="n">0</div><div class="l">No sessions recorded yet</div></div>'; return; }
+      render(rows);
+    }).catch(function (e) { el('status').hidden = false; el('status').innerHTML = '<span class="err">Could not load metrics (' + esc(e.message) + ').</span>'; });
+  }
+
+  fetch('/.auth/me').then(function (r) { return r.json(); }).then(function (d) {
+    var u = d && d.clientPrincipal; if (u && u.userDetails) el('whoami').textContent = u.userDetails;
+  }).catch(function () {});
+  el('refresh').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

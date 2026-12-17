@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Email Templates &middot; Georgetown Fire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v={{ build }}">
+<link rel="stylesheet" href="/css/admin.css?v={{ build }}">
+<style>
+  .tpl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; }
+  .tpl textarea { min-height: 260px; font: .95rem/1.5 inherit; }
+  .tokens { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0; }
+  .tokens button { font: 600 .78rem var(--font-head); border: 1px solid var(--sand-200); background: #fff; border-radius: 999px; padding: .2rem .6rem; cursor: pointer; }
+  .tokens button:hover { border-color: var(--red-700); }
+  .mail { border: 1px solid var(--sand-200); border-radius: 8px; overflow: hidden; background: #fff; font-family: Arial, Helvetica, sans-serif; }
+  .mail .subj { padding: .6rem .9rem; border-bottom: 1px solid var(--sand-200); font-size: .9rem; background: var(--sand-50); }
+  .mail .hd { background: #7a1d21; color: #fff; padding: .9rem 1rem; } .mail .hd small { display: block; font-size: .7rem; letter-spacing: 2px; font-weight: 700; opacity: .85; }
+  .mail .hd div { font-size: 1.2rem; font-weight: 700; margin-top: .2rem; }
+  .mail .bd { padding: 1rem; font-size: .92rem; line-height: 1.55; } .mail .bd p { margin: 0 0 .7rem; }
+  .mail .ft { background: #efeae7; color: #5c5c5c; font-size: .75rem; padding: .6rem 1rem; }
+  .mode { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .mode label.opt2 { flex: 1 1 260px; border: 2px solid var(--sand-200); border-radius: 8px; padding: .8rem .9rem; cursor: pointer; background: #fff; }
+  .mode label.opt2:has(input:checked) { border-color: var(--red-700); background: #fdf6f5; }
+  .mode b { display: block; margin-bottom: .2rem; }
+  .rem { display: flex; gap: .6rem; align-items: flex-start; margin: .6rem 0; } .rem input { width: 20px; height: 20px; margin-top: .1rem; accent-color: var(--red-700); }
+  .sheetcard { border: 1px solid var(--sand-200); border-radius: 8px; padding: .8rem .9rem; margin-bottom: .8rem; }
+  .sheetcard h3 { font: 800 1rem var(--font-head); margin: 0 0 .5rem; }
+  .crow { display: grid; grid-template-columns: 1fr 140px auto; gap: .5rem; margin-bottom: .4rem; }
+  .crow input, .crow select { font: inherit; padding: .45rem .55rem; border: 1px solid var(--sand-200); border-radius: 6px; width: 100%; box-sizing: border-box; }
+  .crow button { border: 1px solid var(--sand-200); background: #fff; border-radius: 6px; width: 34px; cursor: pointer; }
+  .savebar { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--sand-200); padding: .8rem max(16px, env(safe-area-inset-left,0px)); display: flex; gap: .8rem; align-items: center; justify-content: center; z-index: 5; }
+  @media (max-width: 900px) { .tpl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="adm-head"><div class="wrap">
+  <b>Georgetown Fire &middot; Recruitment</b>
+  {% set navcur = "e" %}{% include "_recnav.html" %}
+  <div class="who"><span id="whoami"></span><a href="/.auth/logout?post_logout_redirect_uri=/manage/templates/">Sign out</a></div>
+</div></header>
+<main class="adm">
+  <div id="denied" hidden><section><h2>You don't have access yet</h2><p class="muted">You're signed in, but your account hasn't been given access to the recruitment pages. Ask an admin to add you on the Access page.</p></section></div>
+  <div id="app" hidden>
+    <section>
+      <h2>Sending</h2>
+      <p class="lede">These emails go to the applicant when you change their status on the Applications page.</p>
+      <div class="f" style="margin-top:1rem;max-width:520px"><label for="staffTo">Tell staff when an applicant replies to an interview invitation</label><input type="email" id="staffTo" multiple placeholder="recruitment@geofire.org"><div class="hint">One or more addresses, separated by commas.</div></div>
+    </section>
+    <section>
+      <h2>Who's told about new applications</h2>
+      <p class="lede">Each new application emails these people (from recruitment@, with a link to it in SharePoint) and posts in the GEO Recruitment Team channel. One geofire.org address per line.</p>
+      <div class="grid" style="margin-top:.6rem">
+        <div class="f"><label for="nPaid">Paid applications</label><textarea id="nPaid" rows="6"></textarea><div class="hint">Also used for general and unclear applications.</div></div>
+        <div class="f"><label for="nVol">Volunteer applications</label><textarea id="nVol" rows="6"></textarea></div>
+      </div>
+    </section>
+    <div id="tpls"></div>
+    <section>
+      <h2>Reminders</h2>
+      <p class="lede">Sent automatically, checked every hour.</p>
+      <label class="rem"><input type="checkbox" id="remApplicant"> <span><b>Remind applicants the day before</b> an interview or assessment (uses the Reminder email above).</span></label>
+      <label class="rem"><input type="checkbox" id="remNoreply"> <span><b>Tell staff when an invitation has no reply after 2 days</b> (goes to the staff address above).</span></label>
+      <label class="rem"><input type="checkbox" id="remPanel"> <span><b>Send panel members their score sheet</b> the morning of, and one reminder the next day if they haven't scored.</span></label>
+    </section>
+    <section>
+      <h2>Score sheets</h2>
+      <p class="lede">What panel members score for each kind of interview or assessment. Each item is scored 1 to 5 (Poor, Fair, Meets expectations, Strong, Outstanding) or Pass/Fail, and every sheet ends with an overall recommendation and comments. Changes apply to sheets filled in from now on.</p>
+      <div id="sheets"></div>
+    </section>
+  </div>
+</main>
+<div class="savebar" id="savebar" hidden><button class="btn-p" type="button" id="saveBtn">Save changes</button><span class="msg" id="msg" role="status"></span></div>
+<script>
+(function () {
+  'use strict';
+  var el = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var S = { version: '', defaults: {}, dirty: false };
+  var ORDER = ['forward', 'interview', 'eventupdate', 'eventcancel', 'eventreminder', 'notselected', 'filled'];
+  var EVENT = { interview: 1, eventupdate: 1, eventcancel: 1, eventreminder: 1 };
+  var WHEN = { forward: 'Sent when you set an applicant to Moving forward.', interview: 'Sent when you schedule an interview or assessment for an applicant. A calendar invitation and a "Confirm or reply" button (confirm, ask for another time, or decline) are added automatically.',
+               eventupdate: 'Sent when you change the date, time or place of something already scheduled. The calendar entry is updated and they get a new reply button.',
+               eventcancel: 'Sent when you cancel something that was scheduled. The calendar entry is cancelled.',
+               eventreminder: 'Sent automatically the day before (from 9 AM), unless they declined. Turn it off under Reminders. A "Confirm or reply" button is added.',
+               notselected: 'Sent when you set an applicant to Not selected.', filled: 'Sent when you close out a job, to everyone still in progress.' };
+  var TOKENS = [['First name', 'first_name'], ['Last name', 'last_name'], ['Job title', 'position'], ['Reference number', 'reference']];
+  var ITOKENS = [['What (e.g. Panel interview)', 'event_name'], ['Date', 'interview_date'], ['Interview time', 'interview_time'], ['Location', 'interview_location'], ['Interview notes', 'interview_notes'], ['Reply link', 'interview_link']];
+  var SAMPLE = { event_name: 'Panel interview', first_name: 'Jordan', last_name: 'Rivera', position: 'Firefighter/Paramedic', reference: 'GEO-20261203-JHES',
+                 interview_date: 'Thursday, December 10, 2026', interview_time: '2:30 PM', interview_location: 'Station 61, 6281 Main Street, Georgetown', interview_notes: 'Bring your certifications and a photo ID.', interview_link: 'https://apply.geofire.org/interview/?t=…' };
+  function fill(t) { return String(t || '').replace(/\{([a-z_]+)\}/g, function (m, k) { return k in SAMPLE ? SAMPLE[k] : m; }); }
+  function paras(t) { return fill(t).trim().split(/\n\s*\n/).filter(function (p) { return p.trim(); }).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join(''); }
+
+  function card(k, t) {
+    var toks = TOKENS.concat(EVENT[k] ? ITOKENS.filter(function (x) { return k !== 'eventcancel' || ['interview_notes', 'interview_link', 'interview_location'].indexOf(x[1]) < 0; }) : []);
+    return '<section data-k="' + k + '"><h2>' + esc(t.label) + '</h2><p class="lede">' + WHEN[k] + '</p><div class="tpl"><div>' +
+      '<div class="f"><label>Subject</label><input type="text" class="t_subject" maxlength="200"></div>' +
+      '<div class="f" style="margin-top:.7rem"><label>Heading <span class="muted">(the big line at the top)</span></label><input type="text" class="t_heading" maxlength="120"></div>' +
+      '<div class="f" style="margin-top:.7rem"><label>Message</label><div class="tokens" aria-label="Insert">' + toks.map(function (x) { return '<button type="button" data-tok="' + x[1] + '">+ ' + x[0] + '</button>'; }).join('') + '</div>' +
+      '<textarea class="t_body"></textarea><div class="hint">Leave a blank line between paragraphs. The words in {braces} are filled in for each applicant.</div></div>' +
+      '<button class="btn-s" type="button" data-reset style="margin-top:.6rem">Reset to the original wording</button></div>' +
+      '<div><div class="f"><label>Preview <span class="muted">(with sample details)</span></label></div><div class="mail"><div class="subj"></div><div class="hd"><small>GEORGETOWN FIRE PROTECTION DISTRICT</small><div class="hh"></div></div><div class="bd"></div><div class="ft">Georgetown Fire Protection District</div></div></div></div></section>';
+  }
+  function preview(sec) {
+    sec.querySelector('.subj').innerHTML = '<b>Subject:</b> ' + esc(fill(sec.querySelector('.t_subject').value));
+    sec.querySelector('.hh').textContent = fill(sec.querySelector('.t_heading').value);
+    var body = paras(sec.querySelector('.t_body').value);
+    if ((sec.dataset.k === 'interview' || sec.dataset.k === 'eventupdate' || sec.dataset.k === 'eventreminder') && sec.querySelector('.t_body').value.indexOf('{interview_link}') < 0) {
+      var btn = '<p><b>Please let us know if you can make it:</b></p><p><span style="display:inline-block;background:#b3282d;color:#fff;padding:10px 20px;border-radius:6px;font-weight:bold">Confirm or reply</span></p>';
+      var i = body.lastIndexOf('<p>Thank'); body = i >= 0 ? body.slice(0, i) + btn + body.slice(i) : body + btn;
+    }
+    sec.querySelector('.bd').innerHTML = body;
+  }
+  function setT(sec, t) { sec.querySelector('.t_subject').value = t.subject || ''; sec.querySelector('.t_heading').value = t.heading || ''; sec.querySelector('.t_body').value = t.body || ''; preview(sec); }
+  function dirty() { S.dirty = true; el('savebar').hidden = false; el('msg').textContent = ''; }
+
+  var SHEET_ORDER = ['panel', 'skills', 'chief', 'other'];
+  function critRow(c) {
+    return '<div class="crow"><input type="text" class="cn" maxlength="80" value="' + esc(c.name || '') + '" placeholder="What to score" aria-label="Item">' +
+      '<select class="ck" aria-label="How it is scored"><option value="scale"' + (c.kind !== 'passfail' ? ' selected' : '') + '>1 to 5</option><option value="passfail"' + (c.kind === 'passfail' ? ' selected' : '') + '>Pass / Fail</option></select>' +
+      '<button type="button" data-del-c title="Remove" aria-label="Remove">&times;</button></div>';
+  }
+  function renderSheets(d) {
+    S.scoring = d.scoring; S.scoringDefaults = d.scoringDefaults;
+    el('sheets').innerHTML = SHEET_ORDER.map(function (k) {
+      return '<div class="sheetcard" data-sheet="' + k + '"><h3>' + esc(k === 'other' ? 'Anything else (Other…)' : (d.eventTypes || {})[k] || k) + '</h3><div class="crits">' + (d.scoring[k] || []).map(critRow).join('') + '</div>' +
+        '<div class="bar" style="gap:.5rem"><button class="btn-s" type="button" data-add-c>+ Add an item</button><button class="btn-s" type="button" data-reset-s>Reset to the original list</button></div></div>';
+    }).join('');
+  }
+  function collectSheets() {
+    var out = {}; Object.keys(S.scoring || {}).forEach(function (k) { out[k] = S.scoring[k]; });
+    document.querySelectorAll('[data-sheet]').forEach(function (card) {
+      out[card.dataset.sheet] = Array.prototype.map.call(card.querySelectorAll('.crow'), function (r) { return { name: r.querySelector('.cn').value.trim(), kind: r.querySelector('.ck').value }; })
+        .filter(function (x) { return x.name; });
+    });
+    return out;
+  }
+  el('sheets').addEventListener('click', function (e) {
+    var card = e.target.closest('[data-sheet]'); if (!card) return;
+    if (e.target.closest('[data-add-c]')) { card.querySelector('.crits').insertAdjacentHTML('beforeend', critRow({})); card.querySelector('.crits').lastChild.querySelector('input').focus(); dirty(); }
+    if (e.target.closest('[data-del-c]')) { e.target.closest('.crow').remove(); dirty(); }
+    if (e.target.closest('[data-reset-s]') && window.confirm('Put back the original items for this score sheet?')) { card.querySelector('.crits').innerHTML = (S.scoringDefaults[card.dataset.sheet] || []).map(critRow).join(''); dirty(); }
+  });
+  el('sheets').addEventListener('input', dirty);
+  ['remApplicant', 'remNoreply', 'remPanel'].forEach(function (id) { el(id).addEventListener('change', dirty); });
+  function load() {
+    fetch('/api/mail-admin', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { el('denied').hidden = false; throw 0; }
+      return r.json();
+    }).then(function (d) {
+      S.version = d.version || ''; S.defaults = d.defaults || {};
+      el('tpls').innerHTML = ORDER.filter(function (k) { return d.templates[k]; }).map(function (k) { return card(k, d.templates[k]); }).join('');
+      document.querySelectorAll('#tpls section').forEach(function (sec) { setT(sec, d.templates[sec.dataset.k]); });
+      el('staffTo').value = d.settings.staff_to || '';
+      el('nPaid').value = ((d.notify || {}).Paid || []).join('\n'); el('nVol').value = ((d.notify || {}).Volunteer || []).join('\n');
+      var rm = d.settings.reminders || {}; el('remApplicant').checked = rm.applicant !== false; el('remNoreply').checked = rm.noreply !== false; el('remPanel').checked = rm.panel !== false;
+      renderSheets(d);
+      el('app').hidden = false; S.dirty = false; el('savebar').hidden = true;
+    }).catch(function (e) { if (e !== 0) { el('app').hidden = false; el('tpls').innerHTML = '<section><p class="msg bad">Could not load the templates. Try reloading.</p></section>'; } });
+  }
+  el('tpls').addEventListener('input', function (e) { var sec = e.target.closest('section'); if (sec) { preview(sec); dirty(); } });
+  el('tpls').addEventListener('click', function (e) {
+    var sec = e.target.closest('section'); if (!sec) return;
+    var tok = e.target.closest('[data-tok]');
+    if (tok) { var ta = sec.querySelector('.t_body'), s = ta.selectionStart, ins = '{' + tok.dataset.tok + '}'; ta.setRangeText(ins, s, ta.selectionEnd, 'end'); ta.focus(); preview(sec); dirty(); }
+    if (e.target.closest('[data-reset]') && window.confirm('Put back the original wording for this email?')) { setT(sec, S.defaults[sec.dataset.k]); dirty(); }
+  });
+  el('staffTo').addEventListener('input', dirty); el('nPaid').addEventListener('input', dirty); el('nVol').addEventListener('input', dirty);
+  el('saveBtn').onclick = function () {
+    var tpl = {}; document.querySelectorAll('#tpls section').forEach(function (sec) {
+      tpl[sec.dataset.k] = { subject: sec.querySelector('.t_subject').value, heading: sec.querySelector('.t_heading').value, body: sec.querySelector('.t_body').value }; });
+    el('saveBtn').disabled = true; el('msg').textContent = 'Saving…'; el('msg').className = 'msg';
+    fetch('/api/mail-admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ templates: tpl, settings: { staff_to: el('staffTo').value,
+        reminders: { applicant: el('remApplicant').checked, noreply: el('remNoreply').checked, panel: el('remPanel').checked } }, scoring: collectSheets(), notify: { Paid: el('nPaid').value, Volunteer: el('nVol').value }, version: S.version }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (x) {
+        el('saveBtn').disabled = false;
+        if (!x.ok) { el('msg').textContent = x.d.error || 'Could not save.'; el('msg').className = 'msg bad'; return; }
+        load(); el('savebar').hidden = false; el('msg').textContent = 'Saved.'; el('msg').className = 'msg good'; setTimeout(function () { if (!S.dirty) el('savebar').hidden = true; }, 2500);
+      }).catch(function () { el('saveBtn').disabled = false; el('msg').textContent = 'Could not reach the server. Try again.'; el('msg').className = 'msg bad'; });
+  };
+  window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  fetch('/.auth/me').then(function (r) { return r.json(); }).then(function (d) { var u = d && d.clientPrincipal; if (u && u.userDetails) el('whoami').textContent = u.userDetails; }).catch(function () {});
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Manage Postings &middot; GEO Application</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v={{ build }}">
+<style>
+  body { background: var(--sand-50); color: var(--ink-900); }
+  .adm-head { background: var(--red-900); color: #fff; }
+  .adm-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .9rem; flex-wrap: wrap; }
+  .adm-head b { font: 800 1.15rem var(--font-head); letter-spacing: .3px; }
+  .adm-head nav { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .adm-head nav a { background: transparent; border: 1px solid rgba(255,255,255,.35); }
+  .adm-head nav a[aria-current] { background: #fff; color: var(--red-900); border-color: #fff; }
+  .adm-head .who { font-size: .9rem; opacity: .9; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .adm-head a, .adm-head button { color: #fff; font: 700 .85rem var(--font-head); text-decoration: none; background: rgba(255,255,255,.14); border: 0; border-radius: 6px; padding: .4rem .8rem; cursor: pointer; }
+  .adm { max-width: var(--wrap); margin: 0 auto; padding: 1.6rem max(16px, env(safe-area-inset-left,0px)) 4rem; }
+  .muted { color: var(--ink-500); }
+  section { background: #fff; border: 1px solid var(--sand-200); border-radius: var(--radius); padding: 1.2rem 1.3rem; margin-bottom: 1.6rem; }
+  section > h2 { font: 800 1.15rem var(--font-head); margin: 0 0 .4rem; color: var(--ink-900); }
+  .lede { margin: 0 0 1rem; color: var(--ink-500); font-size: .95rem; max-width: 70ch; }
+  .tablewrap { overflow-x: auto; }
+  table.list { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  table.list th { text-align: left; color: var(--ink-500); font: 700 .78rem var(--font-head); text-transform: uppercase; letter-spacing: .03em; padding: .5rem .6rem; border-bottom: 2px solid var(--sand-200); }
+  table.list td { padding: .6rem; border-bottom: 1px solid var(--sand-100); vertical-align: middle; }
+  table.list td b { font-weight: 700; } table.list .id { font: .78rem ui-monospace, Menlo, Consolas, monospace; color: var(--ink-500); }
+  .pill { display: inline-block; font-size: .78rem; font-weight: 700; padding: .14rem .55rem; border-radius: 999px; white-space: nowrap; }
+  .pill.ok { background: #e4f0e6; color: var(--ok); } .pill.no { background: #f6e4e2; color: var(--red-800); } .pill.wait { background: var(--sand-100); color: var(--ink-700); }
+  .btn-s { font: 700 .85rem var(--font-head); border-radius: 6px; padding: .45rem .9rem; border: 1px solid var(--sand-200); background: #fff; color: var(--ink-900); cursor: pointer; }
+  .btn-s:hover { border-color: var(--red-700); }
+  .btn-p { font: 700 .92rem var(--font-head); border-radius: 6px; padding: .6rem 1.2rem; border: 0; background: var(--red-700); color: #fff; cursor: pointer; }
+  .btn-p:disabled { opacity: .5; cursor: default; }
+  .row-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem 1.2rem; }
+  .f label { display: block; font: 700 .85rem var(--font-head); margin-bottom: .3rem; }
+  .f .hint { font-size: .8rem; color: var(--ink-500); margin-top: .25rem; }
+  .f input[type=text], .f input[type=date], .f select, .f textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .55rem .65rem; border: 1px solid var(--sand-200); border-radius: 6px; background: #fff; }
+  .f textarea { min-height: 70px; resize: vertical; }
+  .f input:focus, .f select:focus, .f textarea:focus { outline: 2px solid var(--red-700); outline-offset: 0; border-color: transparent; }
+  .f input[readonly] { background: var(--sand-50); color: var(--ink-500); }
+  .toggle { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
+  .toggle input { width: 20px; height: 20px; accent-color: var(--ok); }
+  h3.sub { font: 800 1rem var(--font-head); margin: 1.6rem 0 .3rem; }
+  .qs { display: flex; flex-direction: column; gap: .8rem; margin-top: .6rem; }
+  .q { border: 1px solid var(--sand-200); border-radius: 8px; padding: .8rem .9rem; background: var(--sand-50); display: grid; grid-template-columns: 1fr 150px auto; gap: .6rem .9rem; align-items: start; }
+  .q .full { grid-column: 1 / -1; }
+  .q .tools { display: flex; gap: .3rem; }
+  .q .tools button { border: 1px solid var(--sand-200); background: #fff; border-radius: 6px; width: 34px; height: 34px; cursor: pointer; font-size: 1rem; }
+  .q .num { font: 800 .8rem var(--font-head); color: var(--red-800); }
+  .bar { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--sand-100); }
+  .msg { font-weight: 600; } .msg.bad { color: var(--red-700); } .msg.good { color: var(--ok); }
+  .link { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; font: .85rem ui-monospace, Menlo, Consolas, monospace; background: var(--sand-50); border: 1px solid var(--sand-200); border-radius: 6px; padding: .5rem .7rem; word-break: break-all; }
+  details.more summary { cursor: pointer; font: 700 .9rem var(--font-head); margin-top: 1.4rem; }
+  .hist { font-size: .88rem; } .hist li { margin: .2rem 0; }
+  .warn { background: #fff7e0; border: 1px solid #ecd9a0; border-radius: 6px; padding: .6rem .8rem; font-size: .88rem; margin-top: .6rem; }
+  .rte { border: 1px solid var(--sand-200); border-radius: 6px; background: #fff; }
+  .rte:focus-within { outline: 2px solid var(--red-700); border-color: transparent; }
+  .rte-bar { display: flex; flex-wrap: wrap; gap: .3rem; padding: .4rem; border-bottom: 1px solid var(--sand-200); background: var(--sand-50); border-radius: 6px 6px 0 0; }
+  .rte-bar button { font: 700 .82rem var(--font-head); border: 1px solid var(--sand-200); background: #fff; border-radius: 5px; padding: .3rem .6rem; cursor: pointer; }
+  .rte-bar button:hover { border-color: var(--red-700); }
+  .rte-body { min-height: 160px; max-height: 520px; overflow: auto; padding: .7rem .9rem; line-height: 1.5; }
+  .rte-body:focus { outline: none; }
+  .rte-body h4 { font: 800 1.05rem var(--font-head); margin: 1rem 0 .4rem; } .rte-body h5 { font: 700 .95rem var(--font-head); margin: .8rem 0 .3rem; }
+  .rte-body p { margin: 0 0 .6rem; } .rte-body ul, .rte-body ol { margin: 0 0 .6rem; padding-left: 1.4rem; }
+  .help { border-left: 4px solid var(--red-700); }
+  .help-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem 1.6rem; margin-top: .6rem; }
+  .help h3 { font: 800 .98rem var(--font-head); margin: .4rem 0 .3rem; color: var(--red-800); }
+  .help p, .help li { font-size: .93rem; line-height: 1.5; } .help p { margin: 0 0 .5rem; } .help ol, .help ul { margin: 0; padding-left: 1.2rem; }
+  .opt { font-weight: 400; color: var(--ink-500); }
+  .share { display: grid; grid-template-columns: 1fr 240px; gap: 1rem 1.6rem; align-items: start; background: var(--sand-50); border: 1px solid var(--sand-200); border-radius: 8px; padding: 1rem; }
+  .share-form { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+  .share .link { background: #fff; }
+  .qr { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+  .qr canvas { width: 200px; height: 200px; background: #fff; border: 1px solid var(--sand-200); border-radius: 6px; image-rendering: pixelated; }
+  @media (max-width: 640px) { .share { grid-template-columns: 1fr; } }
+  .pill.pend { background: #fff3d6; color: #7a5300; } .pill.draft { background: var(--sand-100); color: var(--ink-500); border: 1px dashed var(--sand-200); }
+  .btn-s.danger { color: var(--red-800); margin-left: auto; } .btn-s.danger:hover { background: #fdecea; }
+  table.list b.big { font: 800 1.15rem var(--font-head); color: var(--red-800); } .small { font-size: .82rem; margin-top: .15rem; }
+  @media (max-width: 640px) { .q { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="adm-head"><div class="wrap">
+  <b>Georgetown Fire &middot; Recruitment</b>
+  {% set navcur = "m" %}{% include "_recnav.html" %}
+  <div class="who"><span id="whoami"></span><button type="button" id="helpBtn">Help</button><a href="/.auth/logout?post_logout_redirect_uri=/manage/postings/">Sign out</a></div>
+</div></header>
+<main class="adm">
+  <div id="denied" hidden><section><h2>You don't have access yet</h2><p class="muted">You're signed in, but your account hasn't been given access to the recruitment pages. Ask an admin to add you on the Access page.</p></section></div>
+  <div id="app" hidden>
+    <section id="helpSec" class="help" hidden>
+      <div class="help-head"><h2>How to use this page</h2><button type="button" class="btn-s" id="helpClose">Close help</button></div>
+      <div class="help-grid">
+        <div><h3>Post a new job</h3><ol>
+          <li>Click <b>New posting</b>. It starts as a <b>Draft</b>, which applicants can't see.</li>
+          <li>Fill in the title, pay, schedule and dates.</li>
+          <li>Add the minimum qualifications (see below).</li>
+          <li>Paste in the job description and benefits, and save. Come back and finish it any time.</li>
+          <li>When it's ready, set Status to <b>Live</b> and save. It opens on the opening date (or right away if there isn't one).</li></ol></div>
+        <div><h3>Open the next round of a job</h3><ol>
+          <li>Find the old posting and click <b>Copy</b>.</li>
+          <li>It opens as a new draft. Set the dates and change anything that's different.</li>
+          <li>Set it to <b>Live</b> and save. The old round keeps its own applications.</li></ol></div>
+        <div><h3>Statuses</h3><ul>
+          <li><span class="pill draft">Draft</span> Not visible to applicants.</li>
+          <li><span class="pill pend">Opens Jan 15</span> Live, waiting for its opening date.</li>
+          <li><span class="pill ok">Open</span> Taking applications.</li>
+          <li><span class="pill pend">Paused</span> Hidden for now. Set it back to Live to reopen.</li>
+          <li><span class="pill no">Closed</span> Past its closing date, or closed by hand.</li></ul>
+          <p style="margin-top:.5rem">You can delete a job until it opens. After that it can be paused or closed, but not deleted, so its applications always stay connected.</p></div>
+        <div><h3>Minimum qualifications</h3><p>These are yes/no questions the applicant answers before anything else. Example: <i>"Do you hold a current California EMT certification?"</i> with the needed answer <b>Yes</b>.</p>
+          <p>If someone answers the other way, the application stops and tells them what they're missing, so you never get applications from people who don't qualify. Volunteer postings usually have none.</p></div>
+        <div><h3>Job description and benefits</h3><p>Copy them from Word or an old posting and paste them in. The formatting comes along. Use the buttons above the box for headings, bold and bullet lists. No code needed.</p></div>
+        <div><h3>Share a job (links and QR codes)</h3><p>Click <b>Link &amp; QR</b> on any job. Type where you're posting it (Indeed, Flyer, Job fair…) or leave it blank, then copy the link or download the QR code for a flyer or sign.</p>
+          <p>Naming the place lets the Application Stats page show how many people applied from each one. Applications land in SharePoint under GEO Recruitment &rsaquo; Applications, in a folder for that job.</p></div>
+        <div><h3>Good to know</h3><ul>
+          <li>If two people edit at the same time, the second save is stopped and asks you to reload. Nothing gets overwritten.</li>
+          <li>Every save is recorded at the bottom of the page.</li></ul></div>
+        <div><h3>Need help?</h3><p>Call or email Jeremiah Norrell, jnorrell@geofire.org.</p></div>
+      </div>
+    </section>
+
+    <section id="listSec">
+      <h2>Job postings</h2>
+      <div class="tablewrap"><table class="list"><thead><tr><th>Job</th><th>Closes</th><th>Applications</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="bar" style="border:0;margin-top:1rem;padding-top:0"><button class="btn-p" id="newBtn" type="button">New posting</button><span class="msg" id="listMsg"></span></div>
+    </section>
+
+    <section id="edSec" hidden>
+      <h2 id="edTitle">Edit posting</h2>
+      <div class="grid">
+        <div class="f"><label for="e_title">Job title</label><input type="text" id="e_title" maxlength="80" placeholder="Firefighter/Paramedic"></div>
+        <div class="f"><label for="e_type">Paid or volunteer</label><select id="e_type"><option>Paid</option><option>Volunteer</option></select></div>
+        <div class="f"><label for="e_status">Status</label><select id="e_status"></select><div class="hint" id="statusHint"></div></div>
+        <div class="f"><label for="e_opens">Opening date <span class="opt">(optional)</span></label><input type="date" id="e_opens"><div class="hint">Leave blank to open as soon as it's live.</div></div>
+        <div class="f"><label for="e_closes">Closing date <span class="opt">(optional)</span></label><input type="date" id="e_closes"><div class="hint">Leave blank to stay open until you close it.</div></div>
+        <div class="f"><label for="e_salary">Pay</label><input type="text" id="e_salary" maxlength="120" placeholder="$65,012.41 – $73,959.71 a year"></div>
+        <div class="f"><label for="e_salary_note">Pay details <span class="opt">(optional)</span></label><input type="text" id="e_salary_note" maxlength="300" placeholder="Includes wellness and no-tobacco incentives"></div>
+        <div class="f"><label for="e_job_type">Schedule</label><input type="text" id="e_job_type" maxlength="120" placeholder="Full-time, 48/96 schedule"></div>
+        <div class="f"><label for="e_location">Location</label><input type="text" id="e_location" maxlength="120" placeholder="Georgetown, California"></div>
+      </div>
+
+      <h3 class="sub">Minimum qualifications</h3>
+      <p class="lede">Yes/no questions applicants must pass to apply. Leave empty if there are none.</p>
+      <div class="qs" id="qs"></div>
+      <div class="bar" style="border:0;margin-top:.8rem;padding-top:0">
+        <button class="btn-s" type="button" id="addQ">Add a question</button>
+        <select class="btn-s" id="copyQs"><option value="">Copy questions from another job…</option></select>
+      </div>
+
+      <h3 class="sub">For the careers page</h3>
+      <div class="f"><label for="e_summary">One-sentence summary</label><input type="text" id="e_summary" maxlength="300" placeholder="Advanced Life Support patient care on the District's ambulance."><div class="hint">Shown under the job title in the list of openings.</div></div>
+      <h3 class="sub">Job description</h3>
+      <div class="f"><div class="rte" data-for="description"><div class="rte-bar" role="toolbar" aria-label="Formatting"></div><div class="rte-body" id="r_description" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Job description"></div></div>
+        <div class="hint">Paste from Word or type it here.</div></div>
+      <h3 class="sub">Benefits</h3>
+      <div class="f"><div class="rte" data-for="benefits"><div class="rte-bar" role="toolbar" aria-label="Formatting"></div><div class="rte-body" id="r_benefits" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Benefits"></div></div></div>
+
+      <h3 class="sub" id="shareHead">Share this job</h3>
+      <div class="share">
+        <div class="share-form">
+          <div class="f"><label for="e_src">Where are you posting it? <span class="opt">(optional)</span></label>
+            <input type="text" id="e_src" list="srcList" maxlength="40" placeholder="Indeed, Facebook, Flyer, Job fair…">
+            <datalist id="srcList"><option>Indeed</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option><option>Nextdoor</option><option>Flyer</option><option>Station sign</option><option>Job fair</option><option>Email</option><option>Careers page</option></datalist>
+            <div class="hint">Leave blank for the plain link. Name the place and the Application Stats page shows how many applicants came from it.</div></div>
+          <div class="f"><label>Link</label><div class="link"><span id="e_link"></span><button class="btn-s" type="button" id="copyLink">Copy</button></div></div>
+          <div class="hint" id="shareNote"></div>
+        </div>
+        <div class="qr"><canvas id="qr" width="220" height="220" aria-label="QR code for the link"></canvas><button class="btn-s" type="button" id="qrDownload">Download QR code</button></div>
+      </div>
+
+      <details class="more"><summary>IT settings</summary>
+        <div class="grid" style="margin-top:.8rem">
+          <div class="f"><label for="e_id">Posting ID</label><input type="text" id="e_id" maxlength="40"><div class="hint" id="idHint"></div></div>
+          <div class="f"><label for="e_folder">SharePoint folder</label><input type="text" id="e_folder" maxlength="200"><div class="hint">Under GEO Recruitment &rsaquo; Applications.</div></div>
+        </div>
+      </details>
+
+      <div class="bar">
+        <button class="btn-p" type="button" id="saveBtn">Save</button>
+        <button class="btn-s" type="button" id="cancelBtn">Cancel</button>
+        <button class="btn-s danger" type="button" id="deleteBtn" hidden>Delete draft</button>
+        <span class="msg" id="edMsg" role="status"></span>
+      </div>
+    </section>
+
+    <section><h2>Recent changes</h2><ul class="hist" id="hist"></ul></section>
+  </div>
+</main>
+<script src="/js/qrcode.min.js?v={{ build }}"></script>
+<script>
+(function () {
+  'use strict';
+  var el = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var S = { list: [], version: '', today: '', edit: null, isNew: false, dirty: false };
+  var FIELDS = ['title', 'type', 'opens', 'closes', 'job_type', 'salary', 'salary_note', 'location', 'id', 'folder', 'summary'];
+  var RICH = ['description', 'benefits'];
+
+  // ---- formatted text without HTML: a small editor (headings, bold, lists). Whatever is typed or pasted is reduced to
+  // a short list of allowed tags here, and again on the server.
+  var ALLOW = { P: 'p', H4: 'h4', H5: 'h5', UL: 'ul', OL: 'ol', LI: 'li', STRONG: 'strong', B: 'strong', EM: 'em', I: 'em', BR: 'br',
+                H1: 'h4', H2: 'h4', H3: 'h4', H6: 'h5', DIV: 'p', BLOCKQUOTE: 'p' };
+  function cleanHtml(html) {
+    var src = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html').body.firstChild, out = document.createElement('div');
+    (function walk(from, to) {
+      Array.prototype.forEach.call(from.childNodes, function (n) {
+        if (n.nodeType === 3) { to.appendChild(document.createTextNode(n.nodeValue)); return; }
+        if (n.nodeType !== 1 || /^(SCRIPT|STYLE|META|LINK|TITLE|XML|O:P)$/i.test(n.tagName)) return;
+        var bold = /font-weight:\s*(bold|[6-9]00)/i.test(n.getAttribute('style') || ''), t = ALLOW[n.tagName];
+        if (t) { var e = document.createElement(t); to.appendChild(e); walk(n, e); }
+        else if (bold && n.textContent.trim()) { var s = document.createElement('strong'); to.appendChild(s); walk(n, s); }
+        else walk(n, to);                                   // span, font, table cells, ...: keep the text, drop the tag
+      });
+    })(src, out);
+    out.querySelectorAll('p,h4,h5,li,strong,em').forEach(function (e) { if (!e.textContent.trim() && !e.querySelector('br')) e.remove(); });
+    out.querySelectorAll('h4 strong, h5 strong').forEach(function (e) { e.replaceWith.apply(e, Array.prototype.slice.call(e.childNodes)); });
+    out.querySelectorAll('p p, li p').forEach(function (e) { e.replaceWith.apply(e, Array.prototype.slice.call(e.childNodes)); });
+    return out.innerHTML.replace(/\u00a0/g, ' ').trim();
+  }
+  function textToHtml(t) {                                  // plain text paste: blank-line paragraphs, "- " or "• " bullets
+    var html = '', list = false;
+    String(t || '').replace(/\r/g, '').split('\n').forEach(function (line) {
+      var m = line.match(/^\s*(?:[-*•·▪]|\d+[.)])\s+(.*)$/), esc1 = function (s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+      if (m) { if (!list) { html += '<ul>'; list = true; } html += '<li>' + esc1(m[1]) + '</li>'; return; }
+      if (list) { html += '</ul>'; list = false; }
+      if (line.trim()) html += '<p>' + esc1(line.trim()) + '</p>';
+    });
+    return html + (list ? '</ul>' : '');
+  }
+  var TOOLS = [['Heading', 'formatBlock', 'h4'], ['Small heading', 'formatBlock', 'h5'], ['Normal', 'formatBlock', 'p'], ['Bold', 'bold'],
+               ['• Bullets', 'insertUnorderedList'], ['1. Numbers', 'insertOrderedList'], ['Clear', 'clear']];
+  document.querySelectorAll('.rte').forEach(function (box) {
+    var body = box.querySelector('.rte-body'), bar = box.querySelector('.rte-bar');
+    TOOLS.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t[0];
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep the text selection
+      b.onclick = function () {
+        body.focus();
+        if (t[1] === 'clear') { document.execCommand('removeFormat'); document.execCommand('formatBlock', false, 'p'); }
+        else document.execCommand(t[1], false, t[2] ? '<' + t[2] + '>' : null);
+        S.dirty = true;
+      };
+      bar.append(b);
+    });
+    body.addEventListener('paste', function (e) {
+      e.preventDefault();
+      var cd = e.clipboardData, h = cd.getData('text/html'), html = h ? cleanHtml(h) : textToHtml(cd.getData('text/plain'));
+      document.execCommand('insertHTML', false, html);
+    });
+    body.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); document.execCommand('bold'); } });
+  });
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+
+  function stOf(p) { return ['draft', 'live', 'paused', 'closed'].indexOf(p.status) >= 0 ? p.status : (p.open === false ? 'closed' : 'live'); }
+  function published(p) { var o = p.opens && String(p.opens).slice(0, 10); return !!(p.published || (p.id && stOf(p) !== 'draft' && (!o || o <= S.today))); }
+  function shortDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+  function status(p) {          // what applicants see right now
+    var st = stOf(p), o = p.opens && String(p.opens).slice(0, 10), c = p.closes && String(p.closes).slice(0, 10);
+    if (st === 'draft') return ['draft', 'Draft'];
+    if (st === 'paused') return ['pend', 'Paused'];
+    if (st === 'closed' || (c && S.today > c)) return ['no', 'Closed'];
+    if (o && S.today < o) return ['pend', 'Opens ' + shortDate(o)];
+    return ['ok', 'Open'];
+  }
+  var ST_LABEL = { draft: 'Draft: not visible to applicants', live: 'Live: open on its dates', paused: 'Paused: hidden for now', closed: 'Closed' };
+  var ST_HINT = { draft: 'Work on it as long as you like. Applicants can\'t see it until you set it to Live.',
+                  live: 'Applicants can apply from the opening date through the closing date.',
+                  paused: 'Hidden from applicants. Set it back to Live to reopen.',
+                  closed: 'No longer taking applications. Its applications stay on file.' };
+  function fillStatus(p, isNew) {
+    var opts = published(p) && !isNew ? ['live', 'paused', 'closed'] : ['draft', 'live', 'paused', 'closed'];
+    el('e_status').innerHTML = opts.map(function (o) { return '<option value="' + o + '">' + ST_LABEL[o] + '</option>'; }).join('');
+    el('e_status').value = isNew ? 'draft' : stOf(p); if (!el('e_status').value) el('e_status').value = opts[0];
+    el('statusHint').textContent = ST_HINT[el('e_status').value];
+    el('deleteBtn').hidden = isNew || published(p); el('deleteBtn').textContent = stOf(p) === 'draft' ? 'Delete draft' : 'Delete';
+  }
+  function fmtDate(d) { if (!d) return '<span class="muted">No closing date</span>'; var t = new Date(d + 'T12:00:00'); return esc(t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })); }
+  function statsCell(id) {
+    var s = (S.stats || {})[id];
+    if (!s) return '<span class="muted">None yet</span>';
+    var ago = s.last ? Math.floor((Date.now() - Date.parse(s.last)) / 86400000) : null;
+    return '<b class="big">' + s.sent + '</b> sent' + (s.week ? ' <span class="pill ok">+' + s.week + ' this week</span>' : '') +
+      '<div class="muted small">' + [s.unfinished ? s.unfinished + ' started, not sent' : '', s.stopped ? s.stopped + " didn't qualify" : '',
+        ago === null ? '' : 'last ' + (ago === 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago')].filter(Boolean).join(' &middot; ') + '</div>';
+  }
+  function renderList() {
+    var ORDER = { ok: 0, pend: 1, draft: 2, no: 3 };
+    var rows = S.list.slice().sort(function (a, b) { return ORDER[status(a)[0]] - ORDER[status(b)[0]] || a.title.localeCompare(b.title); });
+    el('rows').innerHTML = rows.map(function (p) {
+      var st = status(p);
+      return '<tr><td><b>' + esc(p.title) + '</b><div class="muted" style="font-size:.85rem">' + esc(p.type) + (p.salary && p.salary !== p.type ? ' &middot; ' + esc(p.salary) : '') + '</div></td><td>' + fmtDate(p.closes) + '</td>' +
+        '<td>' + statsCell(p.id) + '</td><td><span class="pill ' + st[0] + '">' + st[1] + '</span></td>' +
+        '<td><div class="row-actions"><button class="btn-s" data-edit="' + esc(p.id) + '">Edit</button><button class="btn-s" data-copy="' + esc(p.id) + '" title="Start a new posting from this one">Copy</button><button class="btn-s" data-share="' + esc(p.id) + '" title="Link and QR code">Link &amp; QR</button></div></td></tr>';
+    }).join('') || '<tr><td colspan="5" class="muted">No postings yet. Click New posting to add one.</td></tr>';
+    el('copyQs').innerHTML = '<option value="">Copy questions from another job…</option>' + S.list.filter(function (p) { return (p.screening || []).length; })
+      .map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.title) + ' (' + esc(p.id) + ')</option>'; }).join('');
+  }
+  function renderHist(h) {
+    el('hist').innerHTML = (h || []).length ? h.map(function (x) {
+      var t = x.at ? new Date(x.at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : x.name;
+      return '<li>' + esc(t) + (x.by ? ' &middot; ' + esc(x.by) : '') + '</li>';
+    }).join('') : '<li class="muted">Nothing saved yet.</li>';
+  }
+
+  // ---- editor
+  function slugify(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim(); }
+  function suggestId() {
+    var t = el('e_title').value, ty = el('e_type').value, yr = (el('e_closes').value || S.today || '').slice(0, 4) || String(new Date().getFullYear());
+    var words = slugify(t).split(' ').filter(Boolean), code = words.length > 1 ? words.map(function (w) { return w[0]; }).join('') : (words[0] || 'POS').slice(0, 6);
+    var base = (ty === 'Volunteer' ? 'VOL-' : 'PAID-') + code + '-' + yr, n = 1, id;
+    do { id = base + '-' + String(n).padStart(2, '0'); n++; } while (S.list.some(function (p) { return p.id === id; }));
+    return id;
+  }
+  function suggestFolder() { var t = el('e_title').value.replace(/\//g, '-').trim() || 'Posting'; var c = el('e_closes').value; var round = (el('e_id').value || '').split('-').slice(-2).join('-'); return el('e_type').value + '/' + t + '/' + round + (c ? ' (closes ' + c + ')' : ''); }
+  function shareUrl() {
+    var src = el('e_src').value.trim();
+    return location.origin + '/apply/?positionId=' + encodeURIComponent(el('e_id').value) + (src ? '&src=' + encodeURIComponent(src) : '');
+  }
+  function drawQr(url, canvas, px) {           // QR with a 4-module quiet zone, medium error correction
+    var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    var n = qr.getModuleCount(), size = n + 8, scale = Math.max(1, Math.floor(px / size));
+    canvas.width = canvas.height = size * scale;
+    var g = canvas.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height); g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + 4) * scale, (r + 4) * scale, scale, scale);
+  }
+  function updateLink() {
+    var url = shareUrl(); el('e_link').textContent = url;
+    try { drawQr(url, el('qr'), 220); } catch (e) {}
+    var st = S.edit ? status(Object.assign({}, S.edit, { status: el('e_status').value, opens: el('e_opens').value, closes: el('e_closes').value })) : ['draft'];
+    el('shareNote').textContent = S.isNew ? 'Save the posting first. The link works once it opens.' : st[0] === 'ok' ? '' : 'This link works once the posting is open.';
+  }
+  el('e_src').addEventListener('input', updateLink);
+  el('qrDownload').onclick = function () {
+    var c = document.createElement('canvas'); drawQr(shareUrl(), c, 1200);
+    var a = document.createElement('a'), src = el('e_src').value.trim();
+    a.download = ((el('e_title').value || 'Job') + (src ? ' - ' + src : '') + ' - QR code').replace(/[\\/:*?"<>|]+/g, '-') + '.png';
+    a.href = c.toDataURL('image/png'); document.body.append(a); a.click(); a.remove();
+  };
+
+  function qRow(q, i) {
+    var d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = '<div class="f full"><label><span class="num">Question ' + (i + 1) + '</span></label><textarea class="q_question" maxlength="400" placeholder="Do you hold a current California EMT certification?"></textarea></div>' +
+      '<div class="f"><label>What they need (shown if they don\'t qualify)</label><input type="text" class="q_requirement" maxlength="200" placeholder="A current California EMT certification"></div>' +
+      '<div class="f"><label>Answer needed to apply</label><select class="q_must"><option>Yes</option><option>No</option></select></div>' +
+      '<div class="tools"><button type="button" data-up title="Move up" aria-label="Move up">&uarr;</button><button type="button" data-down title="Move down" aria-label="Move down">&darr;</button><button type="button" data-del title="Remove" aria-label="Remove question">&times;</button></div>';
+    d.querySelector('.q_question').value = q.question || ''; d.querySelector('.q_requirement').value = q.requirement || ''; d.querySelector('.q_must').value = q.must || 'Yes';
+    d.dataset.qid = q.id || '';
+    return d;
+  }
+  function getQs() {
+    return Array.prototype.map.call(el('qs').children, function (d) {
+      return { id: d.dataset.qid, question: d.querySelector('.q_question').value.trim(), requirement: d.querySelector('.q_requirement').value.trim(), must: d.querySelector('.q_must').value };
+    }).filter(function (q) { return q.question; });
+  }
+  function setQs(qs) { el('qs').innerHTML = ''; (qs || []).forEach(function (q, i) { el('qs').append(qRow(q, i)); }); renumber(); }
+  function renumber() { Array.prototype.forEach.call(el('qs').children, function (d, i) { d.querySelector('.num').textContent = 'Question ' + (i + 1); }); }
+  function qCode(q, used) {   // a stable short code for each question, kept for existing ones (submitted answers use it)
+    if (q.id) return q.id;
+    var w = q.question.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(function (x) { return x.length > 2 && !/^(do|you|have|hold|are|the|and|valid|current|your|any)$/i.test(x); });
+    var base = (w.slice(0, 3).map(function (x, j) { return j ? x[0].toUpperCase() + x.slice(1).toLowerCase() : x.toLowerCase(); }).join('') || 'q').replace(/^[^a-z]+/, 'q').slice(0, 30), c = base, n = 2;
+    while (used[c]) c = base + n++;
+    return c;
+  }
+
+  function open(p, isNew) {
+    S.edit = p; S.isNew = isNew; S.dirty = false; S.folderTouched = false;
+    FIELDS.forEach(function (k) { if (el('e_' + k)) el('e_' + k).value = p[k] == null ? '' : p[k]; });
+    RICH.forEach(function (k) { el('r_' + k).innerHTML = cleanHtml(p[k] || ''); });
+    el('e_type').value = p.type || 'Paid'; fillStatus(p, isNew);
+    el('e_id').readOnly = !isNew; el('e_folder').readOnly = !isNew;
+    el('idHint').textContent = isNew ? 'Filled in for you. Fixed once saved.' : 'Fixed. Applications are tracked by it.';
+    setQs(p.screening);
+    el('edTitle').textContent = isNew ? 'New posting' : p.title;
+    el('edMsg').textContent = ''; el('edMsg').className = 'msg';
+    if (isNew) { el('e_id').value = p.id || suggestId(); el('e_folder').value = p.folder || suggestFolder(); }
+    el('e_src').value = ''; updateLink(); el('edSec').hidden = false; el('edSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); el('e_title').focus({ preventScroll: true });
+  }
+  function close() { el('edSec').hidden = true; S.edit = null; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  function collect() {
+    var p = Object.assign({}, S.isNew ? {} : S.edit);
+    FIELDS.forEach(function (k) { if (el('e_' + k)) p[k] = el('e_' + k).value.trim(); });
+    RICH.forEach(function (k) { p[k] = cleanHtml(el('r_' + k).innerHTML); });
+    p.status = el('e_status').value; p.id = p.id.toUpperCase();
+    if (p.opens && p.closes && p.opens > p.closes) { say('The opening date is after the closing date.', true); return null; }
+    var used = {}, qs = getQs();
+    qs.forEach(function (q) { if (q.id) used[q.id] = 1; });
+    p.screening = qs.map(function (q) { var id = qCode(q, used); used[id] = 1; return { id: id, question: q.question, requirement: q.requirement, must: q.must }; });
+    return p;
+  }
+  function save() {
+    var p = collect(); if (!p) return;
+    if (!p.title) return say('Give the posting a title.', true);
+    if (S.isNew && S.list.some(function (x) { return x.id === p.id; })) return say('That posting ID is already used. Change it before saving.', true);
+    var list = S.isNew ? S.list.concat([p]) : S.list.map(function (x) { return x.id === S.edit.id ? p : x; });
+    send(list, p.id, p.status === 'draft' ? 'Draft saved. Applicants can\'t see it yet.' : status(p)[1] === 'Open' ? 'Saved. It\'s open on the application now.' : 'Saved.');
+  }
+  function send(list, keepId, okMsg) {
+    el('saveBtn').disabled = true; say('Saving…');
+    fetch('/api/positions-admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ positions: list, version: S.version }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        el('saveBtn').disabled = false;
+        if (!x.ok) return say(x.d.error || 'Could not save.', true);
+        S.list = x.d.positions; S.version = x.d.version; S.dirty = false; renderList(); load(true);
+        var saved = keepId && S.list.find(function (q) { return q.id === keepId; });
+        if (saved) { open(saved, false); say(okMsg, false, true); } else { close(); el('listMsg').textContent = okMsg; el('listMsg').className = 'msg good'; }
+      })
+      .catch(function () { el('saveBtn').disabled = false; say('Could not reach the server. Your changes are still here; try again.', true); });
+  }
+  function say(m, bad, good) { el('edMsg').textContent = m; el('edMsg').className = 'msg' + (bad ? ' bad' : good ? ' good' : ''); return false; }
+
+  el('rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var id = b.dataset.edit || b.dataset.copy || b.dataset.share, p = S.list.find(function (x) { return x.id === id; }); if (!p) return;
+    if (b.dataset.edit || b.dataset.share) { open(JSON.parse(JSON.stringify(p)), false); if (b.dataset.share) setTimeout(function () { el('shareHead').scrollIntoView({ behavior: 'smooth', block: 'start' }); el('e_src').focus({ preventScroll: true }); }, 350); }
+    else { var c = JSON.parse(JSON.stringify(p)); delete c.id; delete c.folder; delete c.slug; delete c.published; c.status = 'draft'; c.opens = ''; c.closes = ''; c.title = p.title; open(c, true); }
+  });
+  el('newBtn').onclick = function () { open({ type: 'Paid', status: 'draft', location: 'Georgetown, California', screening: [] }, true); };
+  el('cancelBtn').onclick = close;
+  el('deleteBtn').onclick = function () {
+    if (!S.edit || published(S.edit)) return;
+    if (!window.confirm('Delete "' + S.edit.title + '"? This can\'t be undone.')) return;
+    send(S.list.filter(function (x) { return x.id !== S.edit.id; }), null, 'Deleted.');
+  };
+  el('e_status').onchange = function () { el('statusHint').textContent = ST_HINT[el('e_status').value]; updateLink(); };
+  ['e_opens', 'e_closes'].forEach(function (id) { el(id).addEventListener('change', updateLink); });
+  el('saveBtn').onclick = save;
+  el('addQ').onclick = function () { el('qs').append(qRow({}, el('qs').children.length)); renumber(); el('qs').lastChild.querySelector('textarea').focus(); };
+  el('copyQs').onchange = function () {
+    var p = S.list.find(function (x) { return x.id === el('copyQs').value; }); el('copyQs').value = '';
+    if (!p) return; (p.screening || []).forEach(function (q) { el('qs').append(qRow(q, 0)); }); renumber();
+  };
+  el('qs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var d = b.closest('.q');
+    if (b.hasAttribute('data-del')) d.remove();
+    if (b.hasAttribute('data-up') && d.previousElementSibling) d.parentNode.insertBefore(d, d.previousElementSibling);
+    if (b.hasAttribute('data-down') && d.nextElementSibling) d.parentNode.insertBefore(d.nextElementSibling, d);
+    renumber(); S.dirty = true;
+  });
+  ['e_title', 'e_type', 'e_closes'].forEach(function (id) { el(id).addEventListener('input', function () {
+    if (!S.isNew) return; var prevId = el('e_id').value; el('e_id').value = suggestId(); if (!S.folderTouched) el('e_folder').value = suggestFolder(); updateLink(); }); });
+  el('e_folder').addEventListener('input', function () { S.folderTouched = true; });
+  el('e_id').addEventListener('input', function () { el('e_id').value = el('e_id').value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); updateLink(); });
+  el('edSec').addEventListener('input', function () { S.dirty = true; });
+  el('copyLink').onclick = function () { var t = el('e_link').textContent; try { navigator.clipboard.writeText(t).then(function () { el('copyLink').textContent = 'Copied'; setTimeout(function () { el('copyLink').textContent = 'Copy'; }, 1500); }); } catch (e) {} };
+  window.addEventListener('beforeunload', function (e) { if (S.dirty && !el('edSec').hidden) { e.preventDefault(); e.returnValue = ''; } });
+
+  function load(quiet) {
+    fetch('/api/positions-admin', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { el('denied').hidden = false; el('app').hidden = true; throw 0; }
+      return r.json();
+    }).then(function (d) {
+      S.list = d.positions || []; S.version = d.version || ''; S.today = d.today || ''; S.stats = d.stats || {};
+      el('app').hidden = false; renderList(); renderHist(d.history);
+    }).catch(function (e) { if (e !== 0 && !quiet) { el('app').hidden = false; el('listMsg').textContent = 'Could not load postings. Try reloading the page.'; el('listMsg').className = 'msg bad'; } });
+  }
+  fetch('/.auth/me').then(function (r) { return r.json(); }).then(function (d) {
+    var u = d && d.clientPrincipal; if (u && u.userDetails) el('whoami').textContent = u.userDetails;
+  }).catch(function () {});
+  function help(on) { el('helpSec').hidden = !on; if (on) el('helpSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); try { localStorage.setItem('geoManageHelpSeen', '1'); } catch (e) {} }
+  el('helpBtn').onclick = function () { help(el('helpSec').hidden); };
+  el('helpClose').onclick = function () { help(false); };
+  try { if (!localStorage.getItem('geoManageHelpSeen')) el('helpSec').hidden = false; } catch (e) {}
+  load();
+})();
+</script>
+</body>
+</html>

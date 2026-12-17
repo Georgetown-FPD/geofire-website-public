@@ -1,0 +1,89 @@
+{% extends "apply_base.html" %}
+{% block head %}<meta name="robots" content="noindex, nofollow"><style>
+  .sc { max-width: 680px; margin: 1.6rem auto 4rem; padding: 0 max(16px, env(safe-area-inset-left, 0px)); }
+  .sc h1 { font: 800 1.6rem var(--font-head); margin: 0 0 .3rem; text-wrap: balance; }
+  .sc .lede { color: var(--ink-500); margin: 0 0 1.2rem; }
+  .who { background: #fff; border: 1px solid var(--sand-200); border-left: 5px solid var(--red-700); border-radius: 8px; padding: .9rem 1.1rem; margin-bottom: 1.4rem; }
+  .who div { margin: .15rem 0; } .who a { font-weight: 700; }
+  .crit { background: #fff; border: 1px solid var(--sand-200); border-radius: 10px; padding: .9rem 1rem; margin: 0 0 .8rem; }
+  .crit legend { font: 700 1.02rem var(--font-head); padding: 0 .2rem; }
+  .opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; margin-top: .3rem; }
+  .opts.pf { grid-template-columns: 1fr 1fr; }
+  .opts label { display: flex; flex-direction: column; align-items: center; gap: .15rem; border: 2px solid var(--sand-200); border-radius: 8px; padding: .5rem .2rem; cursor: pointer; text-align: center; font-size: .78rem; color: var(--ink-500); }
+  .opts label b { font: 800 1.2rem var(--font-head); color: var(--ink-900); }
+  .opts input { position: absolute; opacity: 0; pointer-events: none; }
+  .opts label:has(input:checked) { border-color: var(--red-700); background: #fdf3f2; }
+  .opts label:has(input:focus-visible) { outline: 2px solid var(--red-700); outline-offset: 2px; }
+  .f { margin-top: 1rem; } .f label { display: block; font-weight: 700; margin-bottom: .35rem; }
+  .f select, .f textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem .7rem; border: 1px solid var(--sand-200); border-radius: 6px; background: #fff; }
+  .f textarea { min-height: 110px; }
+  .done { background: #e4f0e6; border: 1px solid #b9d8bf; border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1.2rem; }
+  .err { color: var(--red-700); font-weight: 600; margin-top: .8rem; }
+  @media (max-width: 480px) { .opts { grid-template-columns: repeat(5, 1fr); gap: .25rem; } .opts label { font-size: .68rem; padding: .45rem .1rem; } }
+</style>{% endblock %}
+{% block main %}
+<div class="sc">
+  <div id="loading" class="lede">Loading the score sheet…</div>
+  <div id="bad" hidden><h1>This link isn't working</h1><p class="lede" id="badMsg"></p><p>Questions? Email <b>recruitment@geofire.org</b>.</p></div>
+  <div id="scMain" hidden>
+    <h1 id="title"></h1>
+    <p class="lede" id="sub"></p>
+    <div class="who" id="who"></div>
+    <div class="done" id="saved" hidden></div>
+    <form id="form" novalidate>
+      <div id="crit"></div>
+      <div class="f"><label for="rec">Overall recommendation</label><select id="rec" required><option value="">Choose…</option></select></div>
+      <div class="f"><label for="com">Comments <span style="font-weight:400;color:var(--ink-500)">(optional)</span></label><textarea id="com" maxlength="4000" placeholder="Strengths, concerns, anything the other panel members should know."></textarea></div>
+      <div style="margin-top:1.2rem"><button type="submit" class="btn btn-red" id="send">Send my scores</button><div class="err" id="err" role="alert"></div></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  'use strict';
+  var el = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var t = new URLSearchParams(location.search).get('t') || '', D = null;
+  function nice(d, tm) {
+    var date = d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
+    var time = ''; if (tm) { var p = tm.split(':'), h = +p[0]; time = ((h % 12) || 12) + ':' + p[1] + (h >= 12 ? ' PM' : ' AM'); }
+    return date + (time ? ' at ' + time : '');
+  }
+  function render(sheet) {
+    var val = {}; ((sheet || {}).ratings || []).forEach(function (r) { val[r.name] = r.value; });
+    el('crit').innerHTML = D.criteria.map(function (cr, i) {
+      var pf = cr.kind === 'passfail';
+      var opts = pf ? [['pass', 'Pass', ''], ['fail', 'Fail', '']] : [1, 2, 3, 4, 5].map(function (n) { return [n, String(n), D.scale[n]]; });
+      return '<fieldset class="crit"><legend>' + esc(cr.name) + '</legend><div class="opts' + (pf ? ' pf' : '') + '">' + opts.map(function (o) {
+        return '<label><input type="radio" name="c' + i + '" value="' + o[0] + '"' + (String(val[cr.name]) === String(o[0]) ? ' checked' : '') + '><b>' + esc(o[1]) + '</b>' + esc(o[2]) + '</label>'; }).join('') + '</div></fieldset>';
+    }).join('');
+    el('rec').innerHTML = '<option value="">Choose…</option>' + D.recommend.map(function (r) { return '<option' + (sheet && sheet.recommendation === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('');
+    el('com').value = (sheet && sheet.comments) || '';
+    if (sheet) { el('saved').hidden = false; el('saved').innerHTML = '<b>Thank you, your scores are in.</b> You can change them below and send again.'; el('send').textContent = 'Update my scores'; }
+  }
+  el('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var ratings = D.criteria.map(function (cr, i) { var ch = document.querySelector('input[name=c' + i + ']:checked'); return { name: cr.name, kind: cr.kind, value: ch ? (cr.kind === 'passfail' ? ch.value : +ch.value) : null }; });
+    if (ratings.some(function (r) { return r.value === null; })) { el('err').textContent = 'Score every item before sending.'; return; }
+    if (!el('rec').value) { el('err').textContent = 'Pick an overall recommendation.'; return; }
+    el('send').disabled = true; el('err').textContent = '';
+    fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: t, ratings: ratings, recommendation: el('rec').value, comments: el('com').value }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) { el('send').disabled = false; if (!x.ok) { el('err').textContent = x.d.error || 'Something went wrong. Please try again.'; return; } render(x.d.sheet); window.scrollTo({ top: 0, behavior: 'smooth' }); })
+      .catch(function () { el('send').disabled = false; el('err').textContent = "We couldn't reach the server. Check your connection and try again."; });
+  });
+  fetch('/api/score?t=' + encodeURIComponent(t), { cache: 'no-store' }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (x) {
+    el('loading').hidden = true;
+    if (!x.ok) { el('bad').hidden = false; el('badMsg').textContent = x.d.error || "We couldn't find this score sheet."; return; }
+    D = x.d;
+    el('title').textContent = 'Score sheet: ' + D.applicant;
+    el('sub').textContent = D.event.name + ' for ' + D.position + ' (' + D.reference + ')';
+    el('who').innerHTML = '<div><b>When:</b> ' + esc(nice(D.event.date, D.event.time)) + '</div><div><b>Where:</b> ' + esc(D.event.location || '') + '</div>' +
+      '<div><b>Scoring as:</b> ' + esc(D.scorer) + '</div>' + (D.resume ? '<div style="margin-top:.4rem"><a href="' + esc(D.resume) + '" target="_blank" rel="noopener">View their resume</a></div>' : '') +
+      (D.event.cancelled ? '<div class="err">This was cancelled.</div>' : '');
+    el('scMain').hidden = false; render(D.sheet);
+    if (D.event.cancelled) el('form').hidden = true;
+  }).catch(function () { el('loading').textContent = "We couldn't load the score sheet. Check your connection and refresh."; });
+})();
+</script>{% endblock %}

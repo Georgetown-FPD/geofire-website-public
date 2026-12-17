@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="page-head"><div class="wrap"><h1>Search</h1>
+<form class="search" action="/search/" style="max-width:520px"><input name="q" id="sq" type="search" aria-label="Search the site" style="flex:1"><button>Search</button></form></div></div>
+<div class="wrap" style="padding-block:1.5rem 3rem"><ul class="list-rows" id="results"></ul></div>
+{% endblock %}
+{% block scripts %}<script>
+(async()=>{const q=new URLSearchParams(location.search).get('q')||'';document.getElementById('sq').value=q;if(!q)return;
+const idx=await (await fetch('/search-index.json')).json();const t=q.toLowerCase().split(/\s+/).filter(Boolean);
+const hits=idx.map(d=>({d,s:t.reduce((a,w)=>a+(d.t.toLowerCase().includes(w)?5:0)+(d.x.includes(w)?1:0),0)})).filter(h=>h.s>0).sort((a,b)=>b.s-a.s).slice(0,40);
+const ul=document.getElementById('results');ul.innerHTML=hits.length?'':'<li>No results for that search.</li>';
+for(const {d} of hits){const li=document.createElement('li');const a=document.createElement('a');a.href=d.h;a.textContent=d.t;li.append(a);ul.append(li);}})();
+</script>{% endblock %}

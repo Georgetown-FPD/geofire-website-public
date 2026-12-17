@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Careers page &middot; Georgetown Fire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v={{ build }}">
+<link rel="stylesheet" href="/css/admin.css?v={{ build }}">
+<style>
+  .sides { display: flex; gap: .5rem; margin: 0 0 1.2rem; flex-wrap: wrap; }
+  .sides button { font: 700 .95rem var(--font-head); padding: .6rem 1.2rem; border-radius: 6px; border: 1px solid var(--sand-200); background: #fff; cursor: pointer; }
+  .sides button[aria-pressed=true] { background: var(--red-700); border-color: var(--red-700); color: #fff; }
+  .f { display: grid; gap: .9rem; }
+  .pic { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; align-items: start; }
+  .pic.wide { grid-template-columns: 360px 1fr; }
+  .thumb { position: relative; border-radius: 8px; overflow: hidden; background: var(--sand-100); aspect-ratio: 16/10; max-width: 100%; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb button { position: absolute; left: .5rem; bottom: .5rem; font: 700 .8rem var(--font-head); border: 0; border-radius: 6px; padding: .4rem .7rem; background: rgba(0,0,0,.65); color: #fff; cursor: pointer; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  .cardx { border: 1px solid var(--sand-200); border-radius: 8px; padding: .9rem; display: grid; gap: .7rem; align-content: start; }
+  .cardx h3 { margin: 0; font: 800 .8rem var(--font-head); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-500); }
+  .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; }
+  .strip .thumb button.x { left: auto; right: .4rem; bottom: auto; top: .4rem; padding: .2rem .5rem; }
+  .strip .add { border: 2px dashed var(--sand-200); border-radius: 8px; aspect-ratio: 16/10; background: #fff; font: 700 .9rem var(--font-head); color: var(--ink-500); cursor: pointer; }
+  .savebar { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--sand-200); padding: .8rem max(16px, env(safe-area-inset-left,0px)); display: flex; gap: .8rem; align-items: center; justify-content: center; flex-wrap: wrap; z-index: 5; }
+  dialog { border: 0; border-radius: 10px; padding: 0; width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--sand-200); position: sticky; top: 0; background: #fff; z-index: 1; flex-wrap: wrap; }
+  .dlg-head h2 { margin: 0; font: 800 1.1rem var(--font-head); }
+  .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .7rem; padding: 1rem 1.2rem 1.4rem; }
+  .lib button { border: 3px solid transparent; border-radius: 8px; padding: 0; overflow: hidden; cursor: pointer; aspect-ratio: 16/10; background: var(--sand-100); }
+  .lib button:hover, .lib button:focus { border-color: var(--red-700); }
+  .lib img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .upl { position: relative; overflow: hidden; }
+  .upl input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .hist { font-size: .85rem; color: var(--ink-500); margin: 0; padding-left: 1.1rem; }
+  @media (max-width: 700px) { .pic, .pic.wide { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="adm-head"><div class="wrap">
+  <b>Georgetown Fire &middot; Recruitment</b>
+  {% set navcur = "c" %}{% include "_recnav.html" %}
+  <div class="who"><span id="whoami"></span><a href="/.auth/logout?post_logout_redirect_uri=/manage/careers-page/">Sign out</a></div>
+</div></header>
+<main class="adm">
+  <div id="denied" hidden><section><h2>You don't have access to this page</h2><p class="muted">Admins and recruitment managers can edit the Careers page. Ask an admin if you need access.</p></section></div>
+  <div id="app" hidden>
+    <section>
+      <h2>Careers page</h2>
+      <p class="lede">This is the content around the job postings on geofire.org's Careers and Volunteer pages: the top photo, the three cards and the photos. The positions themselves come from Job Postings. Saved changes show on geofire.org within a minute or two.</p>
+      <div class="sides" id="sides"><button type="button" data-side="paid" aria-pressed="true">Careers (Open Positions tab)</button><button type="button" data-side="volunteer" aria-pressed="false">Volunteer tab</button></div>
+    </section>
+    <div id="form"></div>
+    <section>
+      <h2>Contact line</h2>
+      <div class="f"><div><label for="contact">Shown at the bottom of both tabs</label><input type="text" id="contact" data-k="contact"></div></div>
+    </section>
+    <section>
+      <h2>Recent saves</h2>
+      <ul class="hist" id="hist"></ul>
+    </section>
+  </div>
+</main>
+<div class="savebar" id="savebar" hidden><button class="btn-p" type="button" id="saveBtn">Save and publish</button><button class="btn-s" type="button" id="undoBtn">Undo changes</button><span class="msg" id="msg" role="status"></span></div>
+<div class="savebar" id="viewbar" hidden><a class="btn-s" href="/embed-test/" target="_blank" rel="noopener">See the page</a><span class="msg good" id="vmsg" role="status"></span></div>
+<dialog id="dlg">
+  <div class="dlg-head"><h2>Choose a photo</h2><div class="bar"><span class="btn-p upl">Upload a new photo<input type="file" id="file" accept="image/*"></span><button class="btn-s" type="button" id="dlgClose">Cancel</button></div></div>
+  <p class="msg" id="umsg" role="status" style="margin:.8rem 1.2rem 0"></p>
+  <div class="lib" id="lib"></div>
+</dialog>
+<script>
+(function () {
+  'use strict';
+  var el = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var S = { page: null, version: '', photos: [], side: 'paid', dirty: false, pick: null };
+  function src(n) { return /^u-/.test(n) ? '/api/careers-img?n=' + encodeURIComponent(n) : '/img/careers/' + encodeURIComponent(n); }
+  function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, S.page); }
+  function set(path, v) { var ks = path.split('.'), o = S.page; ks.slice(0, -1).forEach(function (k) { o = o[k] = o[k] || {}; }); o[ks[ks.length - 1]] = v; }
+  function dirty() { S.dirty = true; el('savebar').hidden = false; el('viewbar').hidden = true; el('msg').textContent = ''; }
+
+  function field(label, path, opt) {
+    opt = opt || {}; var v = get(path) || '', id = 'f-' + path.replace(/\./g, '-');
+    return '<div><label for="' + id + '">' + esc(label) + '</label>' + (opt.area
+      ? '<textarea id="' + id + '" data-k="' + path + '" rows="' + (opt.rows || 3) + '">' + esc(v) + '</textarea>'
+      : '<input type="text" id="' + id + '" data-k="' + path + '" value="' + esc(v) + '">') + (opt.hint ? '<div class="hint">' + esc(opt.hint) + '</div>' : '') + '</div>';
+  }
+  function thumb(path, label) {
+    var p = get(path) || {};
+    return '<div class="thumb">' + (p.img ? '<img src="' + esc(src(p.img)) + '" alt="">' : '') + '<button type="button" data-pick="' + path + '">' + esc(label || 'Change photo') + '</button></div>';
+  }
+  function render() {
+    var s = S.side, P = S.page[s], h = '';
+    h += '<section><h2>Top photo</h2><div class="pic wide">' + thumb(s + '.hero') + '<div class="f">' +
+      field('Photo description (for screen readers)', s + '.hero.alt') + '</div></div></section>';
+    h += '<section><h2>Heading</h2><div class="f">' + (s === 'paid'
+      ? field('Headline', 'paid.title') + field('Under the headline', 'paid.subtitle') + field('Intro', 'paid.intro', { area: 1, rows: 4 })
+      : field('Small label above the posting title', 'volunteer.kicker', { hint: 'The volunteer posting\'s own title and description come from Job Postings.' }) +
+        field('Heading over the cards', 'volunteer.cardsTitle')) +
+      field('Tab name', s + '.tab') + '</div></section>';
+    h += '<section><h2>The three cards</h2><p class="lede">' + (s === 'paid'
+      ? 'Shown below the positions. Card 1 and 2 have the photo beside the text; card 3 puts the text over its photo.'
+      : 'Shown below the volunteer posting, side by side, photo on top.') + '</p><div class="cards">' +
+      P.cards.map(function (c, i) {
+        var b = s + '.cards.' + i;
+        return '<div class="cardx"><h3>Card ' + (i + 1) + '</h3>' + thumb(b) + '<div class="f">' + field('Title', b + '.title') + field('Text', b + '.text', { area: 1, rows: 4 }) +
+          field('Photo description', b + '.alt') + '</div></div>';
+      }).join('') + '</div></section>';
+    h += '<section><h2>Photo strip</h2><p class="lede">' + (s === 'paid' ? 'A row of photos under card 2.' : 'A grid of photos under the cards.') +
+      ' Leave it empty to hide it.</p><div class="strip">' +
+      (P.photos || []).map(function (p, i) {
+        return '<div><div class="thumb"><img src="' + esc(src(p.img)) + '" alt=""><button type="button" data-pick="' + s + '.photos.' + i + '">Change</button><button type="button" class="x" data-rm="' + i + '" aria-label="Remove this photo">&#10005;</button></div></div>';
+      }).join('') + '<button type="button" class="add" data-pick="' + s + '.photos.' + (P.photos || []).length + '">+ Add a photo</button></div></section>';
+    h += '<section><h2>Bottom of the tab</h2><div class="f">' + (s === 'paid'
+      ? field('Closing headline', 'paid.closing.title') + field('Under it', 'paid.closing.subtitle') + field('Apply heading', 'paid.closing.ready') + field('Apply text', 'paid.closing.readyText', { area: 1 })
+      : field('Closing headline', 'volunteer.closing.title') + field('Closing text', 'volunteer.closing.text', { area: 1 })) +
+      field('Message when nothing is open', s + '.none', { area: 1, rows: 2 }) + '</div></section>';
+    el('form').innerHTML = h;
+    el('contact').value = S.page.contact || '';
+  }
+  function take(d) {
+    S.page = d.page; S.version = d.version || ''; S.photos = d.photos || S.photos; S.dirty = false;
+    ['paid', 'volunteer'].forEach(function (k) { S.page[k].photos = S.page[k].photos || []; });
+    el('savebar').hidden = true; render();
+    if (d.history) el('hist').innerHTML = d.history.length ? d.history.map(function (x) {
+      return '<li>' + esc(new Date(x.at).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short' })) + ' Pacific' + (x.by ? ', ' + esc(x.by) : '') + '</li>';
+    }).join('') : '<li>Not saved yet: the page shows the starting content copied from the old Careers page.</li>';
+  }
+  function load() {
+    fetch('/api/careers-admin', { cache: 'no-store' }).then(function (r) { if (r.status === 401 || r.status === 403) { el('denied').hidden = false; throw 0; } return r.json(); })
+      .then(function (d) { el('app').hidden = false; take(d); }).catch(function () {});
+  }
+  function post(body) {
+    return fetch('/api/careers-admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Could not save.'); return d; }); });
+  }
+
+  document.addEventListener('input', function (e) { var k = e.target.dataset && e.target.dataset.k; if (k) { set(k, e.target.value); dirty(); } });
+  el('sides').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-side]'); if (!b) return;
+    S.side = b.dataset.side; el('sides').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render();
+  });
+  el('form').addEventListener('click', function (e) {
+    var rm = e.target.closest('[data-rm]');
+    if (rm) { S.page[S.side].photos.splice(+rm.dataset.rm, 1); dirty(); render(); return; }
+    var pk = e.target.closest('[data-pick]');
+    if (pk) { S.pick = pk.dataset.pick; openLib(); }
+  });
+  function openLib() {
+    el('umsg').textContent = '';
+    el('lib').innerHTML = S.photos.map(function (n) { return '<button type="button" data-img="' + esc(n) + '"><img src="' + esc(src(n)) + '" alt="" loading="lazy"></button>'; }).join('');
+    el('dlg').showModal();
+  }
+  function choose(n) {
+    var cur = get(S.pick) || {};   // a new photo starts with an empty description
+    set(S.pick, Object.assign({}, cur, { img: n, alt: cur.img === n ? cur.alt : '' }));
+    el('dlg').close(); dirty(); render();
+  }
+  el('lib').addEventListener('click', function (e) { var b = e.target.closest('[data-img]'); if (b) choose(b.dataset.img); });
+  el('dlgClose').onclick = function () { el('dlg').close(); };
+  el('file').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    el('umsg').className = 'msg'; el('umsg').textContent = 'Uploading…';
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onerror = function () { el('umsg').className = 'msg bad'; el('umsg').textContent = 'That file isn\'t a photo this browser can read. Try a JPEG or PNG.'; };
+    im.onload = function () {   // shrink to at most 2000 px on the long side, as a JPEG
+      var k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      post({ action: 'upload', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] }).then(function (d) {
+        if (S.photos.indexOf(d.name) < 0) S.photos.unshift(d.name);
+        choose(d.name);
+      }).catch(function (x) { el('umsg').className = 'msg bad'; el('umsg').textContent = x.message; });
+    };
+    im.src = url;
+  });
+  el('undoBtn').onclick = function () { load(); };
+  el('saveBtn').onclick = function () {
+    el('saveBtn').disabled = true; el('msg').className = 'msg'; el('msg').textContent = 'Saving…';
+    post({ action: 'save', page: S.page, version: S.version }).then(function (d) {
+      el('saveBtn').disabled = false; take(d); load();
+      el('viewbar').hidden = false; el('vmsg').textContent = 'Saved. geofire.org shows it within a minute or two.';
+      setTimeout(function () { el('viewbar').hidden = true; }, 8000);
+    }).catch(function (x) { el('saveBtn').disabled = false; el('msg').className = 'msg bad'; el('msg').textContent = x.message; });
+  };
+  window.addEventListener('beforeunload', function (e) { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  (window.RECME || Promise.resolve({})).then(function (m) { el('whoami').textContent = m.email || ''; });
+  load();
+})();
+</script>
+</body>
+</html>

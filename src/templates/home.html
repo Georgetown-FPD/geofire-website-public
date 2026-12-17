@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <img class="bg" src="/img/8b31a0788de4.jpg" alt="" fetchpriority="high">
+  <div class="wrap">
+    <div class="eyebrow" style="color:#f6c9a8">Georgetown, California · Since 1854</div>
+    <h1>Neighbors helping neighbors on the Georgetown Divide.</h1>
+    <p>Fire, rescue and emergency medical service for Georgetown and the surrounding communities, around the clock.</p>
+    <div class="btn-row"><a class="btn btn-gold" href="/careers/">Join our team</a><a class="btn btn-ghost" href="/burn-day-information-burn-permits/">Burn day information</a></div>
+  </div>
+</section>
+<section class="quick" aria-label="Quick links">
+  <div class="wrap">
+    <a href="/burn-day-information-burn-permits/"><span class="ico" aria-hidden="true">🔥</span><span><b>Burn permits</b><span>Is today a burn day?</span></span></a>
+    <a href="/services-service-area/"><span class="ico" aria-hidden="true">🗺</span><span><b>Services &amp; area</b><span>What we cover</span></span></a>
+    <a href="/board-meetings/"><span class="ico" aria-hidden="true">⚖</span><span><b>Board meetings</b><span>Agendas and minutes</span></span></a>
+    <a href="/address-street-signs/"><span class="ico" aria-hidden="true">🪧</span><span><b>Address signs</b><span>Help us find you</span></span></a>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap grid-2">
+    <div>
+      <div class="eyebrow">Now hiring</div>
+      <h2 style="margin-top:.4rem">Serve the place you call home.</h2>
+      <p>From structure fires and medical calls to winter storms and remote-area rescues, every call is a chance to look out for our neighbors. We're hiring firefighters and paramedics, and recruiting for the 2027 Divide Volunteer Academy.</p>
+      <ul class="list-rows">
+        {% for p in positions %}<li><span class="date">{{ 'Volunteer' if p.type == 'Volunteer' else ('Closes ' ~ p.closes_short if p.closes_short else 'Open') }}</span><a href="/careers/{{ p.slug }}/"><b>{{ p.title }}</b></a></li>{% endfor %}
+      </ul>
+      <div class="btn-row" style="margin-top:1.2rem"><a class="btn btn-red" href="/careers/">See open positions</a></div>
+    </div>
+    <img class="photo" src="/img/55e3e907f8a1.jpg" alt="Georgetown firefighters in turnouts in front of an engine" loading="lazy">
+  </div>
+</section>
+<section class="section alt">
+  <div class="wrap">
+    <div class="eyebrow">Board of Directors</div>
+    <h2 style="margin-top:.4rem">Upcoming and recent meetings</h2>
+    <ul class="list-rows">
+      {% for m in meetings[:5] %}<li><span class="date">{{ m.date_long }}</span><a href="{{ m.href }}">{{ m.title }}</a></li>{% endfor %}
+    </ul>
+    <p><a href="/board-meetings/">All board meetings »</a></p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="eyebrow">Be ready</div>
+    <h2 style="margin-top:.4rem">Safety on the Divide</h2>
+    <div class="grid-3">
+      <a class="card" href="/defensible-space/" style="text-decoration:none;color:inherit"><img src="/img/9e3ec6dcbed4.jpeg" alt="" loading="lazy"><div class="body"><h3>Defensible space</h3><p class="meta">Zones, clearances and how to harden your home against wildfire.</p></div></a>
+      <a class="card" href="/home-fire-safety-checklist/" style="text-decoration:none;color:inherit"><img src="/img/8a6194e8ce2e.jpg" alt="" loading="lazy"><div class="body"><h3>Home fire safety checklist</h3><p class="meta">Smoke alarms, exits and the basics that save lives.</p></div></a>
+      <a class="card" href="/fire-extinguishers/" style="text-decoration:none;color:inherit"><img src="/img/edff529d0ea6.jpg" alt="" loading="lazy"><div class="body"><h3>Fire extinguishers</h3><p class="meta">Choosing, placing and using an extinguisher.</p></div></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

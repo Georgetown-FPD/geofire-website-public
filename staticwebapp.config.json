@@ -1,0 +1,114 @@
+{
+  "routes": [
+    {
+      "route": "/itadmin/*",
+      "redirect": "/manage/stats/",
+      "statusCode": 301
+    },
+    {
+      "route": "/stats/*",
+      "redirect": "/manage/stats/",
+      "statusCode": 301
+    },
+    {
+      "route": "/applications/*",
+      "redirect": "/manage/applications/",
+      "statusCode": 301
+    },
+    {
+      "route": "/email/*",
+      "redirect": "/manage/templates/",
+      "statusCode": 301
+    },
+    {
+      "route": "/access/*",
+      "redirect": "/manage/access/",
+      "statusCode": 301
+    },
+    {
+      "route": "/manage/*",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/api/metrics-admin",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/api/apps-admin",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/api/mail-admin",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/api/positions-admin",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/api/access-admin",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/api/careers-admin",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/api/me",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/rank/*",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/api/rank",
+      "allowedRoles": [
+        "authenticated"
+      ]
+    },
+    {
+      "route": "/*",
+      "allowedRoles": [
+        "anonymous"
+      ]
+    }
+  ],
+  "responseOverrides": {
+    "401": {
+      "redirect": "/.auth/login/aad?post_login_redirect_uri=.referrer",
+      "statusCode": 302
+    },
+    "404": {
+      "rewrite": "/404/index.html",
+      "statusCode": 404
+    }
+  },
+  "globalHeaders": {
+    "X-Robots-Tag": "noindex, nofollow",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY"
+  },
+  "platform": {
+    "apiRuntime": "python:3.11"
+  }
+}

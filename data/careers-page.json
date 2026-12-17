@@ -1,0 +1,119 @@
+{
+ "_about": "Content of the geofire.org Careers and Volunteer pages (drawn by js/careers-embed.js). Edited on /manage/careers-page/ (saved copy in storage wins); this file is the starting copy. Postings come from /manage/postings.",
+ "contact": "recruitment@geofire.org | Georgetown Fire (530) 333-4111 | Garden Valley Fire (530) 333-1240",
+ "paid": {
+  "tab": "Open Positions",
+  "hero": {
+   "img": "careers-top-tender-and-medic.jpg",
+   "alt": "Georgetown Fire water tender and medic unit on a community street"
+  },
+  "title": "Serving Our Neighbors",
+  "subtitle": "Georgetown Fire Protection District",
+  "intro": "Our rural community comes first. Join a team that looks out for one another and takes pride in serving our neighbors. From fires and medical emergencies to vehicle collisions, winter weather, and remote-area rescues, every call brings a new challenge. Bring your skills, initiative, and teamwork to make a difference close to home.",
+  "cards": [
+   {
+    "title": "Service That Matters",
+    "text": "Our community comes first. Serve people during some of their most challenging moments with compassion, professionalism, and respect.",
+    "img": "careers-service-utv-old-georgetown.jpg",
+    "alt": "Georgetown Fire tracked utility vehicle on a trailer in front of the Old Georgetown mural"
+   },
+   {
+    "title": "All-Risk Experience",
+    "text": "Our rural service area brings a variety of emergency responses, from medical emergencies and structure fires to vehicle collisions, winter weather, and rescues in remote and difficult-to-access areas.",
+    "img": "careers-all-risk-fire-scene.jpg",
+    "alt": "Firefighter using a hose at a fire scene"
+   },
+   {
+    "title": "Stronger Together. Ready to Respond.",
+    "text": "Work as a team, take initiative, and use sound judgment on every call. Bring compassion, preparedness, and a commitment to serving others.",
+    "img": "careers-stronger-together-crew-361.jpg",
+    "alt": "Four Georgetown Fire firefighters in wildland gear in front of Engine 361"
+   }
+  ],
+  "photos": [
+   {
+    "img": "careers-all-risk-night-fire.jpg",
+    "alt": "Wildfire burning at night beside a Georgetown Fire engine on the road"
+   },
+   {
+    "img": "careers-all-risk-snow-engine.jpg",
+    "alt": "Georgetown Fire engine on a snowy road with a firefighter in the foreground"
+   },
+   {
+    "img": "careers-all-risk-snow-utv-engine.jpg",
+    "alt": "Firefighter helping a tracked utility vehicle in the snow beside a fire engine"
+   },
+   {
+    "img": "careers-all-risk-vehicle-barn.jpg",
+    "alt": "Firefighters working at a barn struck by a vehicle"
+   },
+   {
+    "img": "careers-all-risk-helicopter-jeep.jpg",
+    "alt": "Georgetown Fire Jeep in a meadow with a medical helicopter in the distance"
+   },
+   {
+    "img": "careers-medic-helicopter-landing.jpg",
+    "alt": "Paramedic ambulance and a firefighter at a helicopter landing zone"
+   }
+  ],
+  "closing": {
+   "title": "Bring Your Skills. Serve Your Community.",
+   "subtitle": "Build your career with Georgetown Fire Protection District.",
+   "ready": "Ready to Apply?",
+   "readyText": "Choose the position you are applying for. Each button opens the employment application with that position filled in. Questions? Contact us."
+  },
+  "none": "There are no paid positions open right now. Please check back soon, or consider joining as a volunteer."
+ },
+ "volunteer": {
+  "tab": "Volunteer Firefighter",
+  "hero": {
+   "img": "volunteer-academy-recruits-lineup.jpg",
+   "alt": "Academy recruits standing in formation beside their turnout gear at the Georgetown training center"
+  },
+  "kicker": "Now Accepting Applications",
+  "cardsTitle": "Why Volunteer",
+  "cards": [
+   {
+    "title": "Serve the Place You Call Home",
+    "text": "Volunteering is one of the most direct ways to look out for your neighbors. You don't need to want a career in the fire service to make a real difference close to home.",
+    "img": "careers-all-risk-snow-engine.jpg",
+    "alt": "Georgetown Fire engine on a snowy road with a firefighter in the foreground"
+   },
+   {
+    "title": "A Path Into the Fire Service",
+    "text": "Thinking about a career as a firefighter? Volunteering gives you hands-on training, real emergency experience and a strong first step toward a career in the fire service.",
+    "img": "careers-all-risk-fire-scene.jpg",
+    "alt": "Firefighter using a hose at a fire scene"
+   },
+   {
+    "title": "A Community-Driven Department",
+    "text": "We are rooted in this community. Our volunteers take part in community events and fundraisers throughout the year, and joining in is an expected and rewarding part of serving.",
+    "img": "careers-stronger-together-crew-361.jpg",
+    "alt": "Four Georgetown Fire firefighters in wildland gear in front of Engine 361"
+   }
+  ],
+  "photos": [
+   {
+    "img": "volunteer-action-saw-sparks.jpg",
+    "alt": "A firefighter cutting through a vehicle with a rescue saw, throwing sparks"
+   },
+   {
+    "img": "volunteer-action-car-fire-hose.jpg",
+    "alt": "Two firefighters in SCBA advancing a hose line on a vehicle fire"
+   },
+   {
+    "img": "volunteer-action-extrication-night.jpg",
+    "alt": "A firefighter using hydraulic rescue tools on a car at night"
+   },
+   {
+    "img": "volunteer-action-fire-wall-hose.jpg",
+    "alt": "A firefighter kneeling with a hose line beside a wall engulfed in flames"
+   }
+  ],
+  "closing": {
+   "title": "Ready to serve your community?",
+   "text": "Apply anytime. We'll hold your application for the 2028 academy and contact you in November 2027, or sooner if your experience means you may not need the full academy. Questions are always welcome."
+  },
+  "none": "Volunteer applications aren't open right now. Please check back soon."
+ }
+}

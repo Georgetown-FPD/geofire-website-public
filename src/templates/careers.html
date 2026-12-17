@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero" style="min-height:360px">
+  <img class="bg" src="/img/012d38b26357.jpg" alt="">
+  <div class="wrap"><div class="eyebrow" style="color:#f6c9a8">Careers</div>
+    <h1>Our rural community comes first.</h1>
+    <p>Join a team that looks out for one another and takes pride in serving our neighbors: fires, medical emergencies, vehicle collisions, winter weather and remote-area rescues.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap">
+  <h2 style="margin-top:0">Open positions</h2>
+  <p>Choose a position to see the details and apply. You'll only be asked what that position needs.</p>
+  <div class="jobs">
+  {% for p in positions %}
+    <div class="job">
+      <div><h3><a href="/careers/{{ p.slug }}/">{{ p.title }}</a></h3><div>{{ p.summary }}</div>
+        <div class="tags">{% if p.type == 'Volunteer' %}<span class="tag vol">Volunteer</span>{% else %}<span class="tag">{{ p.job_type }}</span><span class="tag">{{ p.salary }}</span>{% endif %}{% if p.closes_long %}<span class="tag close">Closes {{ p.closes_long }}</span>{% endif %}</div></div>
+      <div class="btn-row"><a class="btn btn-line" href="/careers/{{ p.slug }}/">Details</a><a class="btn btn-red" href="/apply/?positionId={{ p.id }}">Apply</a></div>
+    </div>
+  {% endfor %}
+  </div>
+  <p style="margin-top:1.5rem">Questions? Email <a href="mailto:recruitment@geofire.org">recruitment@geofire.org</a> or call (530) 333-4111.</p>
+</div></section>
+{% endblock %}

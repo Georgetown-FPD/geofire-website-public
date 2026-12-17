@@ -1,0 +1,94 @@
+{% extends "apply_base.html" %}
+{% block head %}<style>
+.help { max-width: 820px; margin: 0 auto; padding-block: 2rem 4rem; }
+.help h1 { font: 800 clamp(1.8rem, 4vw, 2.4rem) var(--font-head); margin: 0 0 .4rem; color: var(--red-900); }
+.help .lede { font-size: 1.1rem; color: var(--ink-700); margin: 0 0 1.4rem; max-width: 62ch; }
+.help p { margin: 0 0 .9rem; max-width: 66ch; }
+.help h2 { font: 800 1.3rem var(--font-head); color: var(--red-800); margin: 2.2rem 0 .7rem; }
+.help a { color: var(--red-700); }
+.steps-list { list-style: none; padding: 0; margin: 0 0 1rem; counter-reset: hs; }
+.steps-list li { position: relative; padding: 0 0 1rem 2.7rem; max-width: 64ch; }
+.steps-list li::before { counter-increment: hs; content: counter(hs); position: absolute; left: 0; top: -.15rem; width: 1.95rem; height: 1.95rem; display: grid; place-items: center; border-radius: 50%; background: var(--red-700); color: #fff; font: 800 .95rem var(--font-head); }
+.callout { background: var(--sand-50); border: 1px solid var(--sand-200); border-left: 4px solid var(--gold); border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1.4rem 0; }
+.callout h2 { margin-top: 0; font-size: 1.1rem; color: var(--ink-900); }
+.callout p:last-child { margin-bottom: 0; }
+.qa { margin: 0; }
+.qa dt { font-weight: 700; margin-top: 1rem; }
+.qa dd { margin: .2rem 0 0; color: var(--ink-700); max-width: 64ch; }
+.help .contact { background: var(--sand-50); border: 1px solid var(--sand-200); border-radius: var(--radius); padding: 1.1rem 1.2rem; margin-top: 2rem; }
+.help .back { display: inline-block; margin-top: 1.8rem; font: 700 1rem var(--font-head); }
+.help .foot { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--sand-200); font-size: .9rem; color: var(--ink-500); }
+/* desktop: contents rail beside the content; single column on mobile */
+@media (min-width: 900px) {
+  .help { max-width: 1040px; }
+  .help-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .help-nav { position: sticky; top: 1.5rem; display: flex; flex-direction: column; gap: .1rem; border-left: 2px solid var(--sand-200); padding-left: .9rem; font-size: .92rem; }
+  .help-nav-title { font: 700 .74rem var(--font-head); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-500); margin-bottom: .45rem; }
+  .help-nav a { color: var(--ink-700); text-decoration: none; padding: .28rem 0; line-height: 1.3; }
+  .help-nav a:hover { color: var(--red-700); }
+  .help-body h2:first-child { margin-top: 0; }
+}
+@media (max-width: 899px) { .help-nav { display: none; } }
+</style>{% endblock %}
+{% block main %}
+<div class="wrap"><div class="help">
+
+  <h1>Applying Online</h1>
+  <p class="lede">Thank you for your interest in serving with Georgetown Fire. This guide explains how to complete, submit, and update your online application. It takes just 10 to 15 minutes, requires no account or password, and automatically saves your progress so you can finish later using the same browser and device.</p>
+
+  <div class="help-grid">
+    <nav class="help-nav" aria-label="On this page">
+      <div class="help-nav-title">On this page</div>
+      <a href="#how">How to apply</a>
+      <a href="#after">After you submit</a>
+      <a href="#update">Updating your application</a>
+      <a href="#questions">Common questions</a>
+      <a href="#contact">Contact us</a>
+    </nav>
+    <div class="help-body">
+
+  <h2 id="how">How to apply</h2>
+  <ol class="steps-list">
+    <li><strong>Upload your resume first</strong> (optional, but it saves time). Use the <em>Upload resume to autofill</em> button at the top, and we will read it and fill in as much of the form as we can. Please review everything it fills in and correct anything that is off.</li>
+    <li><strong>Fill out the five short steps:</strong> About you, Position, Experience, Documents, and Review and sign. Only a few fields are required to submit (your name, email, phone, the position, and the sign-off); everything else is optional, but the more you complete, the stronger your application.</li>
+    <li><strong>Add your documents</strong> under <em>Documents</em>: your resume and any certifications or licenses, for example an EMT card. Each file can be up to 25&nbsp;MB, and a clear phone photo works fine.</li>
+    <li><strong>Review and sign</strong> on the last step, then press <em>Send application</em>. You will see a confirmation with your reference number.</li>
+  </ol>
+
+  <div class="callout">
+    <h2>The "application strength" meter</h2>
+    <p>As you fill things in, a bar shows how complete your application is. The required fields are only the <strong>minimum that lets you submit</strong>; they are not the goal. The more complete your application, the stronger a candidate you present and the better your chance of standing out, so push the bar as high as you can.</p>
+  </div>
+
+  <h2 id="after">After you submit</h2>
+  <p>You will get an <strong>"Application received"</strong> email with your <strong>reference number</strong>. Keep it for your records. Our recruitment team reviews every application, and all applicants will be notified of the outcome. Please check your email and phone regularly, <strong>including your spam folder</strong>.</p>
+
+  <h2 id="update">Need to change something? Update it yourself</h2>
+  <p>Forgot to attach your resume? Typo in your phone number? No problem. Your confirmation email contains an <em>"Update your application"</em> link. Click it to reopen your application with everything you entered, make your changes or add a file, and save.</p>
+  <p>This <strong>replaces</strong> your original. It does <strong>not</strong> create a second application. You can do this as often as you need while the position is still open.</p>
+
+  <h2 id="questions">A few common questions</h2>
+  <dl class="qa">
+    <dt>Can I apply to more than one position?</dt>
+    <dd>Yes. Apply to each one separately; each is its own application.</dd>
+    <dt>Can I submit the same position twice?</dt>
+    <dd>No, one application per position. If you need to change it, use the update link in your confirmation email, above.</dd>
+    <dt>I didn't get my confirmation email.</dt>
+    <dd>Check your spam folder first. If it is not there, contact us below; your application may still have gone through.</dd>
+    <dt>The resume autofill didn't read my file well.</dt>
+    <dd>That is fine, just fill in the form yourself. Your resume is still attached, and only the most recent one you upload is kept.</dd>
+  </dl>
+
+  <div class="contact" id="contact">
+    <p><strong>Have a question?</strong> The best way to reach the recruitment team is by email at <a href="mailto:recruitment@geofire.org">recruitment@geofire.org</a>, and we are glad to help you complete or update your application. You can also call the District office at <a href="tel:+15303334111">(530) 333-4111</a>, Monday through Friday, 8:00 am to 4:30 pm.</p>
+    <p style="margin-top:.6rem">If this is an emergency, call 9-1-1.</p>
+  </div>
+
+  <a class="back" href="/apply/">&larr; Back to the application</a>
+
+  <p class="foot">Georgetown Fire Protection District · Neighbors Helping Neighbors Since 1854 · recruitment@geofire.org</p>
+
+    </div>
+  </div>
+</div></div>
+{% endblock %}

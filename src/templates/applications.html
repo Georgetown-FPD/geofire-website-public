@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Applications &middot; Georgetown Fire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v={{ build }}">
+<link rel="stylesheet" href="/css/admin.css?v={{ build }}">
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .layout.open { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .7rem; margin-bottom: .8rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; }
+  .chip { border: 1px solid var(--sand-200); background: #fff; border-radius: 999px; padding: .3rem .75rem; font: 600 .85rem var(--font-body, inherit); cursor: pointer; }
+  .chip b { color: var(--red-800); margin-left: .25rem; } .chip[aria-pressed=true] { background: var(--red-700); color: #fff; border-color: var(--red-700); } .chip[aria-pressed=true] b { color: #fff; }
+  .apps { list-style: none; margin: 0; padding: 0; }
+  .apps li { display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem; padding: .75rem .8rem; border: 1px solid var(--sand-200); border-radius: 8px; margin-bottom: .5rem; background: #fff; cursor: pointer; }
+  .apps li:hover { border-color: var(--red-700); } .apps li[aria-current] { border-color: var(--red-700); box-shadow: inset 4px 0 0 var(--red-700); }
+  .apps .nm { font-weight: 700; } .apps .meta { font-size: .85rem; color: var(--ink-500); grid-column: 1 / -1; }
+  .detail { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+  .detail h2 { margin-bottom: .2rem; } .dhead { display: flex; justify-content: space-between; gap: 1rem; align-items: start; flex-wrap: wrap; }
+  .contact { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .95rem; margin: .5rem 0 1rem; }
+  .files { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .card { border: 1px solid var(--sand-200); background: var(--sand-50); border-radius: 8px; padding: 1rem; }
+  dl.ans { display: grid; grid-template-columns: minmax(130px, 34%) 1fr; gap: .35rem .9rem; margin: 0; font-size: .93rem; }
+  dl.ans dt { color: var(--ink-500); } dl.ans dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ans-h { font: 800 .92rem var(--font-head); color: var(--red-800); margin: 1rem 0 .4rem; text-transform: uppercase; letter-spacing: .04em; }
+  .tl { list-style: none; margin: 0; padding: 0; font-size: .9rem; } .tl li { padding: .45rem 0; border-bottom: 1px solid var(--sand-100); }
+  .tl .when { color: var(--ink-500); font-size: .82rem; } .tl .note { white-space: pre-wrap; background: #fff; border: 1px solid var(--sand-200); border-radius: 6px; padding: .4rem .6rem; margin-top: .3rem; }
+  .preview { border: 1px dashed var(--sand-200); background: #fff; border-radius: 6px; padding: .8rem 1rem; font-size: .9rem; white-space: pre-wrap; margin-top: .6rem; }
+  .preview b { display: block; margin-bottom: .4rem; }
+  .evc { border: 1px solid var(--sand-200); border-left: 4px solid var(--red-700); background: #fff; border-radius: 8px; padding: .7rem .9rem; margin-bottom: .55rem; font-size: .93rem; }
+  .evc.gone { border-left-color: var(--sand-200); opacity: .75; } .evh { display: flex; justify-content: space-between; gap: .6rem; align-items: center; margin-bottom: .2rem; }
+  .evc .note { white-space: pre-wrap; background: var(--sand-50); border-radius: 6px; padding: .35rem .55rem; margin-top: .35rem; }
+  .scoreline { margin-top: .35rem; font-size: .88rem; } .sheets { margin-top: .5rem; }
+  .sheet { border-top: 1px dashed var(--sand-200); padding-top: .5rem; margin-top: .5rem; font-size: .9rem; }
+  table.sc { border-collapse: collapse; margin: .3rem 0; } table.sc td { padding: .15rem .8rem .15rem 0; vertical-align: top; }
+  fieldset.crit { border: 0; padding: 0; margin: 0 0 .6rem; } fieldset.crit legend { font: 700 .88rem var(--font-head); margin-bottom: .25rem; }
+  fieldset.crit label { display: inline-flex; gap: .3rem; align-items: center; margin: 0 .8rem .3rem 0; font-size: .9rem; white-space: nowrap; }
+  .closeout { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--sand-100); }
+  .empty { text-align: center; padding: 2rem 1rem; color: var(--ink-500); }
+  @media (max-width: 1000px) { .layout.open { grid-template-columns: 1fr; } .detail { position: static; max-height: none; } .layout.open #listSec { display: none; } }
+  @media (max-width: 640px) { .filters { grid-template-columns: 1fr; } dl.ans { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="adm-head"><div class="wrap">
+  <b>Georgetown Fire &middot; Recruitment</b>
+  {% set navcur = "a" %}{% include "_recnav.html" %}
+  <div class="who"><span id="whoami"></span><a href="/.auth/logout?post_logout_redirect_uri=/manage/applications/">Sign out</a></div>
+</div></header>
+<main class="adm">
+  <div id="denied" hidden><section><h2>You don't have access yet</h2><p class="muted">You're signed in, but your account hasn't been given access to the recruitment pages. Ask an admin to add you on the Access page.</p></section></div>
+  <div id="app" hidden>
+    <div class="layout" id="layout">
+      <section id="listSec">
+        <h2>Applications <span class="muted small" id="count"></span></h2>
+        <div class="filters">
+          <div class="f"><input type="search" id="q" placeholder="Search name, email, phone or reference" aria-label="Search"></div>
+          <div class="f"><select id="job" aria-label="Job"><option value="">All jobs</option></select></div>
+          <div class="f"><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">By name</option></select></div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <ul class="apps" id="list"></ul>
+        <div class="closeout" id="closeout" hidden>
+          <p class="small muted" id="closeoutText"></p>
+          <button class="btn-s" type="button" id="closeoutBtn">Close out this job</button> <span class="msg" id="closeoutMsg"></span>
+        </div>
+      </section>
+      <section class="detail" id="detail" hidden></section>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var el = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var S = { apps: [], statuses: [], jobs: {}, filter: '', cur: null, tpl: null, mode: null };
+  var PILL = { new: 'blue', review: '', forward: 'pend', interview: 'pend', offer: 'ok', hired: 'ok', notselected: 'no', filled: 'no', withdrawn: 'no' };
+  var LABELS = { firstName: 'First name', lastName: 'Last name', email: 'Email', phone: 'Phone', street: 'Street', city: 'City', state: 'State', zip: 'ZIP',
+    heard: 'Heard about us', availableStart: 'Could start', volunteerPath: 'Joining as', academyCommitment: 'Academy commitment', whyVolunteer: 'Why volunteer',
+    certs: 'Certifications', noEmployment: 'No current employment', employer: 'Employer', jobTitle: 'Job title', employerCity: 'Employer city', jobFrom: 'From', jobTo: 'To',
+    education: 'Education', ref1Name: 'Reference 1', ref1Relationship: 'Relationship', ref1Phone: 'Phone', ref2Name: 'Reference 2', ref2Relationship: 'Relationship',
+    ref2Phone: 'Phone', otherExperience: 'Other experience', comments: 'Comments', signature: 'Signed', certifyTrue: 'Certified true', backgroundConsent: 'Background consent' };
+  var SECTIONS = [['About them', ['firstName', 'lastName', 'email', 'phone', 'street', 'city', 'state', 'zip', 'heard']],
+    ['The position', ['availableStart', 'volunteerPath', 'academyCommitment', 'whyVolunteer', 'certs']],
+    ['Experience', ['noEmployment', 'employer', 'jobTitle', 'employerCity', 'jobFrom', 'jobTo', 'education', 'otherExperience']],
+    ['References', ['ref1Name', 'ref1Relationship', 'ref1Phone', 'ref2Name', 'ref2Relationship', 'ref2Phone']],
+    ['Sign-off', ['comments', 'signature', 'certifyTrue', 'backgroundConsent']]];
+  var SKIP = /^(positionId|completenessScore|turnstile|src)$/;
+
+  function canM() { return !S.perm || S.perm.can('applications.manage'); }
+  function canS() { return !S.perm || S.perm.can('applications.score'); }
+  function stLabel(v) { var s = S.statuses.find(function (x) { return x.value === v; }); return s ? s.label : v; }
+  function pill(v) { return '<span class="pill ' + (PILL[v] || '') + '">' + esc(stLabel(v)) + '</span>'; }
+  function day(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function when(iso) { if (!iso) return ''; return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function t12(t) { if (!t) return ''; var p = String(t).split(':'), h = +p[0]; return ((h % 12) || 12) + ':' + p[1] + (h >= 12 ? ' PM' : ' AM'); }
+  function job(id) { return S.jobs[id] || id || 'No job'; }
+  function api(url, body) {
+    return fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' })
+      .then(function (r) { if (r.status === 401 || r.status === 403) { el('denied').hidden = false; el('app').hidden = true; throw 0; } return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
+  }
+
+  // ---- list
+  function visible() {
+    var q = el('q').value.trim().toLowerCase(), j = el('job').value;
+    var out = S.apps.filter(function (a) {
+      if (j && a.positionId !== j) return false;
+      if (S.filter && a.status !== S.filter) return false;
+      return !q || [a.name, a.email, a.phone, a.reference].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    var s = el('sort').value;
+    out.sort(function (a, b) { return s === 'name' ? a.name.localeCompare(b.name) : s === 'old' ? a.received.localeCompare(b.received) : b.received.localeCompare(a.received); });
+    return out;
+  }
+  function render() {
+    var j = el('job').value, base = S.apps.filter(function (a) { return !j || a.positionId === j; }), counts = {};
+    base.forEach(function (a) { counts[a.status] = (counts[a.status] || 0) + 1; });
+    el('chips').innerHTML = '<button class="chip" data-st="" aria-pressed="' + !S.filter + '">All<b>' + base.length + '</b></button>' +
+      S.statuses.filter(function (s) { return counts[s.value]; }).map(function (s) { return '<button class="chip" data-st="' + s.value + '" aria-pressed="' + (S.filter === s.value) + '">' + esc(s.label) + '<b>' + counts[s.value] + '</b></button>'; }).join('');
+    var list = visible();
+    el('count').textContent = list.length === S.apps.length ? '(' + list.length + ')' : '(' + list.length + ' of ' + S.apps.length + ')';
+    el('list').innerHTML = list.length ? list.map(function (a) {
+      var sc = a.score && a.score.count ? ' &middot; <b>' + (a.score.average != null ? a.score.average.toFixed(1) + '/5' : 'scored') + '</b>' : '';
+      var nx = nextEvent(a.events), iv = sc + (nx ? ' &middot; ' + esc(nx.name) + ' ' + esc(day(nx.date + 'T12:00:00')) + ' ' + esc(t12(nx.time)) + ' ' + replyPill(nx) : '');
+      return '<li data-id="' + esc(a.id) + '"' + (S.cur === a.id ? ' aria-current="true"' : '') + '><span class="nm">' + esc(a.name || '(no name)') + '</span>' + pill(a.status) +
+        '<span class="meta">' + esc(job(a.positionId)) + ' &middot; ' + esc(day(a.received)) + ' &middot; ' + esc(a.reference) + iv + (a.notes ? ' &middot; ' + a.notes + ' note' + (a.notes > 1 ? 's' : '') : '') + '</span></li>';
+    }).join('') : '<li class="empty" style="cursor:default">No applications match.</li>';
+    var open = j ? S.apps.filter(function (a) { return a.positionId === j && ['offer', 'hired', 'notselected', 'filled', 'withdrawn'].indexOf(a.status) < 0; }) : [];
+    el('closeout').hidden = !j || !canM();
+    el('closeoutText').textContent = open.length ? 'When this job is filled, close it out: the ' + open.length + ' applicant' + (open.length > 1 ? 's' : '') + ' still in progress get marked "Position filled" and are emailed so nobody is left waiting.' : 'Everyone who applied for this job has a final status (or an offer).';
+    el('closeoutBtn').hidden = !open.length;
+  }
+
+  // ---- one application
+  function answersHtml(a, pid) {
+    var used = {}, html = '';
+    var pos = (S.positions || []).find(function (p) { return p.id === pid; });
+    if (pos && (pos.screening || []).length) {
+      html += '<div class="ans-h">Minimum qualifications</div><dl class="ans">' + pos.screening.map(function (q) {
+        var v = a['screen_' + q.id]; used['screen_' + q.id] = 1;
+        return '<dt>' + esc(q.question) + '</dt><dd>' + (v ? esc(v) + (v === q.must ? '' : ' (does not meet)') : '<span class="muted">not answered</span>') + '</dd>';
+      }).join('') + '</dl>';
+    }
+    SECTIONS.forEach(function (sec) {
+      var rows = sec[1].filter(function (k) { used[k] = 1; var v = a[k]; return v !== undefined && v !== '' && v !== false && !(Array.isArray(v) && !v.length); })
+        .map(function (k) { var v = a[k]; v = v === true ? 'Yes' : Array.isArray(v) ? v.join(', ') : v; return '<dt>' + esc(LABELS[k] || k) + '</dt><dd>' + esc(v) + '</dd>'; });
+      if (rows.length) html += '<div class="ans-h">' + sec[0] + '</div><dl class="ans">' + rows.join('') + '</dl>';
+    });
+    var rest = Object.keys(a).filter(function (k) { return !used[k] && !SKIP.test(k) && !/^screen_/.test(k) && a[k] !== '' && a[k] != null; });
+    if (rest.length) html += '<div class="ans-h">Other</div><dl class="ans">' + rest.map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(Array.isArray(a[k]) ? a[k].join(', ') : a[k]) + '</dd>'; }).join('') + '</dl>';
+    return html;
+  }
+  function timeline(d) {
+    var items = [{ at: d.received, html: '<b>Application received</b>' }];
+    if (d.edited && d.updated) items.push({ at: d.updated, html: 'Updated by the applicant' });
+    (d.status.history || []).forEach(function (h) {
+      if (h.event && REPLY[h.event]) items.push({ at: h.at, html: '<b>' + esc(REPLY[h.event]) + (h.name ? ': ' + esc(h.name) : '') + '</b> <span class="muted">(their reply)</span>' + (h.note ? '<div class="note">' + esc(h.note) + '</div>' : '') });
+      else if (h.event) items.push({ at: h.at, html: esc(h.name || 'Event') + ' <b>' + esc(EVWORD[h.event] || h.event) + '</b> by ' + esc(h.by) + (h.note ? ' <span class="muted">(' + esc(h.note) + ')</span>' : '') });
+      else items.push({ at: h.at, html: 'Status set to ' + pill(h.status) + ' by ' + esc(h.by) });
+    });
+    (d.status.notes || []).forEach(function (n) { items.push({ at: n.at, html: 'Note by ' + esc(n.by) + '<div class="note">' + esc(n.text) + '</div>' }); });
+    (d.emails || []).filter(function (e) { return e.mode !== 'calendar-skip'; }).forEach(function (e) {
+      items.push({ at: e.at, html: e.status !== 'sent' ? '<span class="msg bad">"' + esc(e.label || e.template) + '" failed: ' + esc(e.error || '') + '</span>'
+        : e.mode === 'calendar-skip' ? null
+        : e.mode === 'calendar' ? esc(e.label)
+        : e.mode === 'sharepoint' ? 'Note added in SharePoint: <b>' + esc((e.label || '').replace('SharePoint note: ', '')) + '</b>'
+        : e.mode === 'staff' ? 'Staff emailed: ' + esc((e.label || '').replace('Staff told: ', '')) + ' <span class="muted">(' + esc((e.sentTo || []).join(', ')) + ')</span>'
+        : 'Emailed <b>' + esc(e.label || e.template) + '</b>' + (e.calendar === 'recruitment calendar' ? ' <span class="pill blue">on the recruitment calendar</span>' : '') + ' to ' + esc(e.applicant) });
+    });
+    (d.queued || []).forEach(function (q) { items.push({ at: q.queuedAt, html: (q.template === '_spnote' ? 'SharePoint note queued' : q.template === '_staff' ? 'Staff notice queued' : q.template === '_calreply' ? 'Calendar update queued' : 'Email <b>' + esc(tplLabel(q.template)) + '</b> queued') + ' <span class="muted">(within a minute or two)</span>' }); });
+    if (d.withdrawn) items.push({ at: d.withdrawnAt || d.updated, html: '<b>Withdrawn by the applicant</b>' + (d.withdrawReason ? ': ' + esc(d.withdrawReason) : '') });
+    items.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+    return '<ul class="tl">' + items.map(function (i) { return '<li><div class="when">' + esc(when(i.at)) + '</div>' + i.html + '</li>'; }).join('') + '</ul>';
+  }
+  var REPLY = { confirm: 'Applicant confirmed', reschedule: 'Applicant asked for a different time', decline: "Applicant can't make it" };
+  var EVWORD = { scheduled: 'scheduled', changed: 'changed', cancelled: 'cancelled', reinstated: 'reinstated' };
+  function nextEvent(evs) {
+    var today = new Date().toISOString().slice(0, 10), up = (evs || []).filter(function (e) { return !e.cancelled && e.date >= today; });
+    up.sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); }); return up[0] || null;
+  }
+  function replyPill(iv) {
+    var r = iv && iv.response; if (!r) return iv && iv.date ? '<span class="pill">No reply yet</span>' : '';
+    return r.type === 'confirm' ? '<span class="pill ok">Confirmed</span>' : r.type === 'reschedule' ? '<span class="pill pend">Wants a new time</span>' : '<span class="pill no">Declined</span>';
+  }
+  function tplLabel(k) { return S.tpl && S.tpl[k] ? S.tpl[k].label : k; }
+  function fill(t, d, iv) {
+    var a = d.answers || {}, dt = '', tm = '';
+    if (iv && iv.date) dt = new Date(iv.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    if (iv && iv.time) { var p = iv.time.split(':'), h = +p[0]; tm = ((h % 12) || 12) + ':' + p[1] + (h >= 12 ? ' PM' : ' AM'); }
+    var v = { first_name: a.firstName || 'there', last_name: a.lastName || '', position: job(a.positionId), reference: d.reference || '', event_name: (iv && iv.name) || 'interview',
+              interview_date: dt, interview_time: tm, interview_location: (iv && iv.location) || '', interview_notes: (iv && iv.notes) || '', interview_link: '(their reply link)' };
+    return String(t || '').replace(/\{([a-z_]+)\}/g, function (m, k) { return k in v ? v[k] : m; }).replace(/\n{3,}/g, '\n\n');
+  }
+  function showDetail(d) {
+    S.detail = d; S.cur = d.id; var a = d.answers || {}, st = d.status.status || 'new';
+    var opts = S.statuses.map(function (s) { return '<option value="' + s.value + '"' + (s.value === st ? ' selected' : '') + '>' + esc(s.label) + (s.email ? ' (sends an email)' : '') + '</option>'; }).join('');
+    el('detail').innerHTML =
+      '<div class="dhead"><div><h2>' + esc((a.firstName || '') + ' ' + (a.lastName || '')) + '</h2><div class="muted small">' + esc(job(a.positionId)) + ' &middot; ' + esc(d.reference) + ' &middot; applied ' + esc(day(d.received)) + '</div></div>' +
+      '<div class="bar">' + pill(st) + '<button class="btn-s" type="button" id="closeDetail">Close</button></div></div>' +
+      '<div class="contact"><a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a><a href="tel:' + esc(a.phone) + '">' + esc(a.phone) + '</a>' +
+      (d.sharepoint ? '<a href="' + esc(d.sharepoint) + '" target="_blank" rel="noopener">Open in SharePoint</a>' : '<span class="muted">Not filed in SharePoint yet</span>') + '</div>' +
+      (d.files.length ? '<div class="files">' + d.files.map(function (f) { return f.url ? '<a class="btn-s" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.kind === 'resume' ? 'Resume' : 'Certificate') + ': ' + esc(f.name) + '</a>' : ''; }).join('') + '</div>' : '<div class="muted small">No files uploaded.</div>') +
+      (st === 'withdrawn' ? '<div class="banner" style="margin-top:1rem">' + (d.withdrawn && !(d.status.reinstatedAt && d.status.reinstatedAt > (d.withdrawnAt || '')) ? 'The applicant withdrew this application' + (d.withdrawReason ? ': "' + esc(d.withdrawReason) + '"' : '.') : 'Marked withdrawn by staff.') +
+        ' To bring it back, change the status below.</div>' : eventsHtml(d)) +
+      (canM() ? '<h3 class="sub">Status</h3><div class="card">' : '<div hidden>') +
+        '<div class="grid"><div class="f"><label for="newSt">Change status to</label><select id="newSt">' + opts + '</select></div></div>' +
+        '<div class="f" style="margin-top:.8rem"><label for="stNote">Note <span class="muted">(optional, only staff see it)</span></label><textarea id="stNote" rows="2"></textarea></div>' +
+        '<label class="bar" style="margin-top:.6rem" id="mailRow"><input type="checkbox" id="sendMail" checked> <span id="mailLabel"></span></label>' +
+        '<div class="preview" id="preview" hidden></div>' +
+        '<div class="bar" style="margin-top:.9rem"><button class="btn-p" type="button" id="saveSt">Save status</button><span class="msg" id="stMsg" role="status"></span></div></div>' +
+      '<h3 class="sub">History</h3>' + timeline(d) +
+      (canM() ? '' : '<div hidden>') + '<div class="f" style="margin-top:.8rem"><label for="noteTxt">Add a note</label><textarea id="noteTxt" rows="2" placeholder="Called and left a message, references checked, etc."></textarea></div>' +
+      '<div class="bar" style="margin-top:.5rem"><button class="btn-s" type="button" id="addNote">Add note</button><span class="msg" id="noteMsg"></span></div>' + (canM() ? '' : '</div>') +
+      '<h3 class="sub">Their application</h3>' + answersHtml(a, a.positionId);
+    el('detail').hidden = false; el('layout').classList.add('open'); render();
+    el('closeDetail').onclick = closeDetail;
+    ['newSt', 'sendMail'].forEach(function (id) { el(id).addEventListener('input', statusUi); el(id).addEventListener('change', statusUi); });
+    el('saveSt').onclick = saveStatus; statusUi(); if (st !== 'withdrawn') wireEvents(d);
+    el('addNote').onclick = addNote;
+    if (window.innerWidth <= 1000) window.scrollTo({ top: 0 });
+  }
+  function statusUi() {
+    var v = el('newSt').value, s = S.statuses.find(function (x) { return x.value === v; }) || {}, d = S.detail;
+    el('mailRow').hidden = !s.email;
+    var to = d.answers.email || 'the applicant';
+    el('mailLabel').textContent = 'Email the applicant "' + tplLabel(s.email) + '" (goes to ' + to + ')';
+    var t = S.tpl && s.email && S.tpl[s.email];
+    el('preview').hidden = !(t && el('sendMail').checked);
+    if (t) el('preview').innerHTML = '<b>' + esc(fill(t.subject, d)) + '</b>' + esc(fill(t.body, d));
+  }
+  // ---- interviews and assessments: several per applicant, each with its own invitation, calendar entry and reply link
+  var LOC = 'Station 61, 6281 Main Street, Georgetown';
+  function evDate(e) { return new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
+  function eventsHtml(d) {
+    var evs = (d.events || []).slice().sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+    var live = evs.filter(function (e) { return !e.cancelled; }), gone = evs.filter(function (e) { return e.cancelled; });
+    var card = function (e) {
+      var r = e.response;
+      return '<div class="evc' + (e.cancelled ? ' gone' : '') + '"><div class="evh"><b>' + esc(e.name) + '</b>' + (e.cancelled ? '<span class="pill no">Cancelled</span>' : replyPill(e)) + '</div>' +
+        '<div>' + esc(evDate(e)) + ' at ' + esc(t12(e.time)) + (e.minutes ? ' <span class="muted">(' + esc(e.minutes) + ' min)</span>' : '') + '</div><div class="muted">' + esc(e.location) + '</div>' +
+        (e.staff ? '<div class="small muted">Also invited: ' + esc(e.staff.split(',').join(', ')) + '</div>' : '') +
+        (r && r.message ? '<div class="note">"' + esc(r.message) + '"</div>' : '') + scoreLine(e) +
+        (!e.cancelled ? '<div class="bar" style="margin-top:.5rem">' + (canS() ? '<button class="btn-s" type="button" data-score-ev="' + esc(e.id) + '">' + (mySheet(e) ? 'Edit my scores' : 'Score it') + '</button>' : '') +
+          ((e.sheets || []).length ? '<button class="btn-s" type="button" data-sheets-ev="' + esc(e.id) + '">Score sheets (' + e.sheets.length + ')</button>' : '') +
+          (canM() ? '<button class="btn-s" type="button" data-edit-ev="' + esc(e.id) + '">' + (r && r.type === 'reschedule' ? 'Set a new time' : 'Change') + '</button><button class="btn-s" type="button" data-cancel-ev="' + esc(e.id) + '">Cancel it</button>' : '') + '</div>' +
+          '<div class="sheets" id="sheets_' + esc(e.id) + '" hidden>' + sheetsHtml(e) + '</div><div class="scoreform" id="sf_' + esc(e.id) + '" hidden></div>' : '') + '</div>';
+    };
+    return '<h3 class="sub">Interviews and assessments</h3>' + (live.length ? live.map(card).join('') : '<p class="muted small">Nothing scheduled yet.</p>') +
+      (gone.length ? '<details class="small" style="margin-top:.4rem"><summary>Cancelled (' + gone.length + ')</summary>' + gone.map(card).join('') + '</details>' : '') +
+      (canM() ? '<div class="bar" style="margin-top:.6rem"><button class="btn-s" type="button" id="schedBtn">+ Schedule an interview or assessment</button></div>' : '') +
+      '<div class="card" id="evForm" hidden style="margin-top:.6rem"><h4 id="evFormTitle" style="margin:0 0 .6rem;font:800 .98rem var(--font-head)">Schedule</h4>' +
+        '<div class="grid"><div class="f"><label for="evType">What</label><select id="evType">' + Object.keys(d.eventTypes || {}).filter(function (k) { return k !== 'interview'; }).map(function (k) { return '<option value="' + k + '">' + esc(d.eventTypes[k]) + (k === 'other' ? '…' : '') + '</option>'; }).join('') + '</select></div>' +
+        '<div class="f" id="evNameBox" hidden><label for="evName">Name it</label><input type="text" id="evName" maxlength="80" placeholder="Ride-along, Physical agility test…"></div></div>' +
+        '<div class="grid" style="margin-top:.8rem"><div class="f"><label for="evDate">Date</label><input type="date" id="evDate"></div>' +
+          '<div class="f"><label for="evTime">Time</label><input type="time" id="evTime"></div>' +
+          '<div class="f"><label for="evMin">Length</label><select id="evMin"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></div></div>' +
+        '<div class="f" style="margin-top:.8rem"><label for="evLoc">Location</label><input type="text" id="evLoc"></div>' +
+        '<div class="f" style="margin-top:.8rem"><label for="evNotes">Anything they should know <span class="muted">(optional, goes to the applicant)</span></label><input type="text" id="evNotes" placeholder="Bring your certifications and a photo ID. Wear PT clothes."></div>' +
+        '<div class="f" style="margin-top:.8rem"><label for="evStaff">Also invite staff <span class="muted">(optional: panel members, the chief)</span></label><input type="text" id="evStaff" placeholder="name@geofire.org, name@geofire.org"><div class="hint">They get the calendar entry too.</div></div>' +
+        '<label class="bar" style="margin-top:.7rem"><input type="checkbox" id="evMail" checked> <span id="evMailLabel"></span></label>' +
+        '<div class="preview" id="evPreview"></div>' +
+        '<div class="bar" style="margin-top:.9rem"><button class="btn-p" type="button" id="evSave">Schedule</button><button class="btn-s" type="button" id="evCancelForm">Never mind</button><span class="msg" id="evMsg" role="status"></span></div></div>';
+  }
+  // ---- scoring
+  function mySheet(e) { var me = (S.me || '').toLowerCase(); return (e.sheets || []).find(function (x) { return (x.scorer || '').toLowerCase() === me; }); }
+  function scoreLine(e) {
+    var sm = e.summary || {}, bits = [];
+    if (sm.count) {
+      bits.push('<b>' + (sm.average != null ? sm.average.toFixed(1) + ' / 5' : 'Scored') + '</b> from ' + sm.count + ' sheet' + (sm.count > 1 ? 's' : ''));
+      Object.keys(sm.passfail || {}).forEach(function (k) { var v = sm.passfail[k]; bits.push(esc(k) + ': ' + v.pass + ' pass' + (v.fail ? ', ' + v.fail + ' fail' : '')); });
+      var recs = Object.keys(sm.recommendations || {}).map(function (k) { return sm.recommendations[k] + ' ' + k.toLowerCase(); });
+      if (recs.length) bits.push(esc(recs.join(', ')));
+    }
+    var waiting = (e.scorers || []).filter(function (x) { return !x.done; }).map(function (x) { return x.email; });
+    if (waiting.length) bits.push('waiting on ' + esc(waiting.join(', ')));
+    return bits.length ? '<div class="scoreline">' + bits.join(' &middot; ') + '</div>' : '';
+  }
+  function sheetsHtml(e) {
+    return (e.sheets || []).map(function (sh) {
+      return '<div class="sheet"><div class="evh"><b>' + esc(sh.scorer) + '</b><span class="muted small">' + esc(when(sh.at)) + (sh.via === 'emailed link' ? ' &middot; from their link' : '') + '</span></div>' +
+        '<table class="sc">' + (sh.ratings || []).map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td><b>' + (r.kind === 'passfail' ? (r.value === 'pass' ? 'Pass' : 'Fail') : esc(r.value) + ' <span class="muted">' + esc((S.detail.scale || {})[r.value] || '') + '</span>') + '</b></td></tr>'; }).join('') + '</table>' +
+        '<div><b>' + esc(sh.recommendation) + '</b></div>' + (sh.comments ? '<div class="note">' + esc(sh.comments) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  function scoreForm(e) {
+    var mine = mySheet(e) || {}, val = {}; (mine.ratings || []).forEach(function (r) { val[r.name] = r.value; });
+    var scale = S.detail.scale || {};
+    return '<div class="card" style="margin-top:.6rem"><h4 style="margin:0 0 .6rem;font:800 .95rem var(--font-head)">Your scores: ' + esc(e.name) + '</h4>' +
+      (e.criteria || []).map(function (cr, i) {
+        var opts = cr.kind === 'passfail' ? [['pass', 'Pass'], ['fail', 'Fail']] : [1, 2, 3, 4, 5].map(function (n) { return [n, n + ' ' + scale[n]]; });
+        return '<fieldset class="crit"><legend>' + esc(cr.name) + '</legend>' + opts.map(function (o) {
+          return '<label><input type="radio" name="cr' + i + '" value="' + o[0] + '"' + (String(val[cr.name]) === String(o[0]) ? ' checked' : '') + '> ' + esc(o[1]) + '</label>'; }).join('') + '</fieldset>';
+      }).join('') +
+      '<div class="f" style="margin-top:.6rem"><label>Overall recommendation</label><select class="sf-rec"><option value="">Choose…</option>' + (S.detail.recommend || []).map(function (r) { return '<option' + (mine.recommendation === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="f" style="margin-top:.6rem"><label>Comments <span class="muted">(optional)</span></label><textarea class="sf-com" rows="3">' + esc(mine.comments || '') + '</textarea></div>' +
+      '<div class="bar" style="margin-top:.7rem"><button class="btn-p sf-save" type="button">Save my scores</button><span class="msg sf-msg"></span></div></div>';
+  }
+  function evVals() {
+    var ty = el('evType').value;
+    return { eid: S.evEdit || '', type: ty, name: ty === 'other' ? el('evName').value.trim() : (S.detail.eventTypes || {})[ty], date: el('evDate').value, time: el('evTime').value,
+             minutes: el('evMin').value, location: el('evLoc').value.trim(), notes: el('evNotes').value.trim(), staff: el('evStaff').value.trim() };
+  }
+  function evUi() {
+    var v = evVals(), k = S.evEdit ? 'eventupdate' : 'interview', t = S.tpl && S.tpl[k];
+    el('evNameBox').hidden = v.type !== 'other';
+    var to = S.detail.answers.email || 'the applicant';
+    el('evMailLabel').textContent = 'Email the applicant ' + (S.evEdit ? 'the change' : 'the invitation') + ' with a calendar invite and a reply link (goes to ' + to + ')';
+    el('evPreview').hidden = !(t && el('evMail').checked);
+    if (t) el('evPreview').innerHTML = '<b>' + esc(fill(t.subject, S.detail, v)) + '</b>' + esc(fill(t.body, S.detail, v)) + '\n\n[ Confirm or reply ]';
+  }
+  function openEvForm(e) {
+    S.evEdit = e ? e.id : null; el('evForm').hidden = false; el('schedBtn').hidden = true;
+    el('evFormTitle').textContent = e ? 'Change: ' + e.name : 'Schedule an interview or assessment';
+    el('evSave').textContent = e ? 'Save change' : 'Schedule';
+    el('evType').value = e ? e.type : 'panel'; el('evName').value = e && e.type === 'other' ? e.name : '';
+    el('evDate').value = e ? e.date : ''; el('evTime').value = e ? e.time : ''; el('evMin').value = (e && e.minutes) || '60';
+    el('evLoc').value = e ? e.location : LOC; el('evNotes').value = e ? (e.notes || '') : ''; el('evStaff').value = e ? (e.staff || '') : '';
+    el('evMail').checked = true; el('evMsg').textContent = ''; evUi(); el('evForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function wireEvents(d) {
+    if (el('schedBtn')) el('schedBtn').onclick = function () { openEvForm(null); };
+    el('evCancelForm').onclick = function () { el('evForm').hidden = true; el('schedBtn').hidden = false; };
+    ['evType', 'evName', 'evDate', 'evTime', 'evMin', 'evLoc', 'evNotes', 'evMail'].forEach(function (id) { el(id).addEventListener('input', evUi); el(id).addEventListener('change', evUi); });
+    el('detail').querySelectorAll('[data-sheets-ev]').forEach(function (b) { b.onclick = function () { var x = el('sheets_' + b.dataset.sheetsEv); x.hidden = !x.hidden; }; });
+    el('detail').querySelectorAll('[data-score-ev]').forEach(function (b) { b.onclick = function () {
+      var e = (d.events || []).find(function (x) { return x.id === b.dataset.scoreEv; }), box = el('sf_' + e.id);
+      if (!box.hidden) { box.hidden = true; return; }
+      box.innerHTML = scoreForm(e); box.hidden = false;
+      box.querySelector('.sf-save').onclick = function () {
+        var ratings = (e.criteria || []).map(function (cr, i) { var ch = box.querySelector('input[name=cr' + i + ']:checked'); return { name: cr.name, kind: cr.kind, value: ch ? (cr.kind === 'passfail' ? ch.value : +ch.value) : null }; });
+        var m = box.querySelector('.sf-msg'); m.textContent = 'Saving…'; m.className = 'msg sf-msg';
+        api('/api/apps-admin', { id: d.id, action: 'score', eid: e.id, ratings: ratings, recommendation: box.querySelector('.sf-rec').value, comments: box.querySelector('.sf-com').value })
+          .then(function (x) { if (!x.ok) { m.textContent = x.d.error || 'Could not save.'; m.className = 'msg bad sf-msg'; return; } showDetail(x.d.app); });
+      };
+    }; });
+    el('detail').querySelectorAll('[data-edit-ev]').forEach(function (b) { b.onclick = function () { openEvForm((d.events || []).find(function (e) { return e.id === b.dataset.editEv; })); }; });
+    el('detail').querySelectorAll('[data-cancel-ev]').forEach(function (b) { b.onclick = function () {
+      var e = (d.events || []).find(function (x) { return x.id === b.dataset.cancelEv; }); if (!e) return;
+      if (!window.confirm('Cancel the ' + e.name + ' on ' + evDate(e) + '? The applicant is emailed and the calendar entry is cancelled.')) return;
+      api('/api/apps-admin', { id: d.id, action: 'cancelEvent', eid: e.id, email: true }).then(function (x) { if (x.ok) { syncList(x.d.app); showDetail(x.d.app); } else window.alert(x.d.error || 'Could not cancel it.'); });
+    }; });
+    el('evSave').onclick = function () {
+      el('evSave').disabled = true; el('evMsg').textContent = 'Saving…'; el('evMsg').className = 'msg';
+      api('/api/apps-admin', { id: d.id, action: 'event', event: evVals(), email: el('evMail').checked }).then(function (x) {
+        el('evSave').disabled = false;
+        if (!x.ok) { el('evMsg').textContent = x.d.error || 'Could not save.'; el('evMsg').className = 'msg bad'; return; }
+        syncList(x.d.app); showDetail(x.d.app);
+      }).catch(function (e) { if (e !== 0) { el('evSave').disabled = false; el('evMsg').textContent = 'Could not reach the server. Try again.'; el('evMsg').className = 'msg bad'; } });
+    };
+  }
+  function syncList(app) {
+    var a = S.apps.find(function (q) { return q.id === app.id; });
+    if (a) { a.status = app.status.status; a.events = (app.events || []).filter(function (e) { return !e.cancelled; }); }
+  }
+  function saveStatus() {
+    if ((S.detail.status.status || 'new') === 'withdrawn' && el('newSt').value !== 'withdrawn' &&
+        !window.confirm('Reinstate this application? It goes back into the process with the status you picked, and a note is added to their SharePoint folder.')) return;
+    var v = el('newSt').value, s = S.statuses.find(function (x) { return x.value === v; }) || {};
+    var body = { id: S.detail.id, action: 'status', status: v, note: el('stNote').value.trim(), email: !!(s.email && el('sendMail').checked), version: S.detail.version };
+    el('saveSt').disabled = true; el('stMsg').textContent = 'Saving…'; el('stMsg').className = 'msg';
+    api('/api/apps-admin', body).then(function (x) {
+      el('saveSt').disabled = false;
+      if (!x.ok) { el('stMsg').textContent = x.d.error || 'Could not save.'; el('stMsg').className = 'msg bad'; if (x.d.error && /changed/.test(x.d.error)) openApp(S.detail.id); return; }
+      var a = S.apps.find(function (q) { return q.id === x.d.app.id; }); if (a) {
+      a.status = x.d.app.status.status; a.events = (x.d.app.events || []).filter(function (e) { return !e.cancelled; }); }
+      showDetail(x.d.app); el('stMsg').textContent = body.email ? 'Saved. The email goes out within a minute or two.' : 'Saved.'; el('stMsg').className = 'msg good';
+    }).catch(function (e) { if (e !== 0) { el('saveSt').disabled = false; el('stMsg').textContent = 'Could not reach the server. Try again.'; el('stMsg').className = 'msg bad'; } });
+  }
+  function addNote() {
+    var t = el('noteTxt').value.trim(); if (!t) return;
+    api('/api/apps-admin', { id: S.detail.id, action: 'note', text: t }).then(function (x) {
+      if (!x.ok) { el('noteMsg').textContent = x.d.error || 'Could not save.'; el('noteMsg').className = 'msg bad'; return; }
+      var a = S.apps.find(function (q) { return q.id === x.d.app.id; }); if (a) a.notes = (x.d.app.status.notes || []).length;
+      showDetail(x.d.app);
+    });
+  }
+  function openApp(id) {
+    el('detail').hidden = false; el('layout').classList.add('open'); el('detail').innerHTML = '<p class="muted">Loading…</p>'; S.cur = id; render();
+    api('/api/apps-admin?id=' + encodeURIComponent(id)).then(function (x) { if (x.ok) { showDetail(x.d); try { history.replaceState(null, '', '#' + id); } catch (e) {} } else el('detail').innerHTML = '<p class="msg bad">' + esc(x.d.error || 'Could not load it.') + '</p>'; });
+  }
+  function closeDetail() { el('detail').hidden = true; el('layout').classList.remove('open'); S.cur = null; render(); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+
+  // ---- events
+  el('list').addEventListener('click', function (e) { var li = e.target.closest('li[data-id]'); if (li) openApp(li.dataset.id); });
+  el('chips').addEventListener('click', function (e) { var b = e.target.closest('[data-st]'); if (b) { S.filter = b.dataset.st; render(); } });
+  ['q', 'job', 'sort'].forEach(function (id) { el(id).addEventListener('input', render); });
+  el('closeoutBtn').onclick = function () {
+    var j = el('job').value, n = S.apps.filter(function (a) { return a.positionId === j && ['offer', 'hired', 'notselected', 'filled', 'withdrawn'].indexOf(a.status) < 0; }).length;
+    if (!window.confirm('Mark ' + n + ' applicant' + (n > 1 ? 's' : '') + ' for ' + job(j) + ' as "Position filled" and email them?')) return;
+    api('/api/apps-admin', { action: 'filled', positionId: j, email: true }).then(function (x) {
+      el('closeoutMsg').textContent = x.ok ? x.d.count + ' updated. Emails go out within a minute or two.' : (x.d.error || 'Could not save.');
+      el('closeoutMsg').className = 'msg ' + (x.ok ? 'good' : 'bad'); load();
+    });
+  };
+
+  function load() {
+    if (window.RECME && !S.perm) window.RECME.then(function (m) { S.perm = m; render(); if (S.detail) showDetail(S.detail); });
+    return Promise.all([api('/api/apps-admin'), api('/api/positions-admin'), api('/api/mail-admin')]).then(function (r) {
+      var apps = r[0].d, pos = r[1].d, mail = r[2].d;
+      S.apps = apps.apps || []; S.statuses = apps.statuses || []; S.positions = pos.positions || [];
+      S.jobs = {}; S.positions.forEach(function (p) { S.jobs[p.id] = p.title; });
+      S.tpl = mail.templates || null; S.mode = mail.settings || null;
+      var keep = el('job').value, ids = {}; S.apps.forEach(function (a) { ids[a.positionId] = 1; });
+      el('job').innerHTML = '<option value="">All jobs</option>' + S.positions.filter(function (p) { return ids[p.id]; }).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.title) + '</option>'; }).join('');
+      el('job').value = keep;
+      el('app').hidden = false; render();
+      var h = location.hash.slice(1); if (h && !S.detail) openApp(h);
+    }).catch(function (e) { if (e !== 0) { el('app').hidden = false; el('list').innerHTML = '<li class="empty">Could not load applications. Try reloading.</li>'; } });
+  }
+  fetch('/.auth/me').then(function (r) { return r.json(); }).then(function (d) { var u = d && d.clientPrincipal; if (u && u.userDetails) { el('whoami').textContent = u.userDetails; S.me = u.userDetails; } }).catch(function () {});
+  load();
+})();
+</script>
+</body>
+</html>
